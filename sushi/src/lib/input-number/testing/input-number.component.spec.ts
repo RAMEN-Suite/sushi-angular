@@ -231,3 +231,27 @@ describe('InputNumber custom controls', (): void => {
     expect(fixture.componentInstance.value()).toBe(3);
   });
 });
+
+@Component({
+  imports: [InputNumber],
+  template: `<sui-input-number ariaLabel="Guests" invalid [touched]="touched()" [(value)]="value" />`,
+})
+class InvalidInputNumberHost {
+  public readonly touched: WritableSignal<boolean> = signal<boolean>(false);
+  public readonly value: WritableSignal<number | null> = signal<number | null>(null);
+}
+
+describe('InputNumber validation state', (): void => {
+  it('shows invalid state only after the control is touched', (): void => {
+    const fixture: ComponentFixture<InvalidInputNumberHost> = render(InvalidInputNumberHost);
+    const input: HTMLInputElement = query(fixture, 'input');
+
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+
+    fixture.componentInstance.touched.set(true);
+    fixture.detectChanges();
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(query(fixture, '.input').classList).toContain('input-error');
+  });
+});

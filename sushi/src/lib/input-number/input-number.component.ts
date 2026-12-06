@@ -23,7 +23,7 @@ import {
 import { type FormValueControl } from '@angular/forms/signals';
 import { LucideChevronDown, LucideChevronUp } from '@lucide/angular';
 import { Button } from '../button';
-import { type FormControlSize } from '../form-control';
+import { FormControlState, type FormControlSize } from '../form-control';
 import { Join, JoinItem } from '../join';
 import { type InputNumberButtonsContext } from './input-number.interfaces';
 import { InputNumberButtonsTemplate } from './input-number.templates';
@@ -39,7 +39,7 @@ const optionalNumber: (value: unknown) => number | undefined = (value: unknown):
   host: { class: 'inline-block max-w-full', '[class.w-full]': 'fluid()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InputNumber implements FormValueControl<number | null> {
+export class InputNumber extends FormControlState implements FormValueControl<number | null> {
   /** Current numeric value. */
   public readonly value: ModelSignal<number | null> = model<number | null>(null);
   /** Placeholder shown when no value is present. */
@@ -91,8 +91,6 @@ export class InputNumber implements FormValueControl<number | null> {
   public readonly fluid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Disables numeric entry, focus, and step actions. */
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
-  /** Applies invalid semantics and styling. */
-  public readonly invalid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 
   /** Emits when the user completes an interaction. */
   public readonly touch: OutputEmitterRef<void> = output();

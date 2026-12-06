@@ -6,7 +6,7 @@
   [class.otp-sm]="size() === 'sm'"
   [class.otp-lg]="size() === 'lg'"
   [class.otp-xl]="size() === 'xl'"
-  [class.otp-error]="invalid()"
+  [class.otp-error]="isInvalid()"
   [class.sui-input-otp--disabled]="disabled()"
 >
   @for (index of indices(); track index) {
@@ -26,7 +26,7 @@
     [attr.aria-label]="ariaLabelledby() ? null : ariaLabel()"
     [attr.aria-labelledby]="ariaLabelledby()"
     [attr.aria-describedby]="ariaDescribedby()"
-    [attr.aria-invalid]="invalid() || null"
+    [attr.aria-invalid]="isInvalid() || null"
     (input)="handleInput($event)"
     (blur)="touch.emit()"
   />

@@ -12,6 +12,10 @@
   display: none;
 }
 
+.sui-input-surface:has(.sui-input-surface__control[aria-invalid="true"]) {
+  --input-color: var(--color-error);
+}
+
 .sui-input-otp--disabled,
 .sui-input-otp--disabled * {
   cursor: not-allowed;

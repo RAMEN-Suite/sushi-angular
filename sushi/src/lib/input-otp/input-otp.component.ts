@@ -16,7 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { type FormValueControl } from '@angular/forms/signals';
-import { type FormControlSize } from '../form-control';
+import { FormControlState, type FormControlSize } from '../form-control';
 
 /** Edits a fixed-length one-time code through one accessible native input. */
 @Component({
@@ -25,7 +25,7 @@ import { type FormControlSize } from '../form-control';
   host: { class: 'sui-input-otp inline-block max-w-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InputOtp implements FormValueControl<string> {
+export class InputOtp extends FormControlState implements FormValueControl<string> {
   /** Current verification code. */
   public readonly value: ModelSignal<string> = model<string>('');
 
@@ -45,8 +45,6 @@ export class InputOtp implements FormValueControl<string> {
 
   /** Disables code entry and focus. */
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
-  /** Applies invalid semantics and styling to the complete group. */
-  public readonly invalid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 
   /** Masks entered characters. */
   public readonly masked: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });

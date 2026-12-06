@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { type FormValueControl } from '@angular/forms/signals';
 import { Button } from '../button';
+import { FormControlState } from '../form-control';
 import { Input } from '../input';
 import { Join, JoinItem } from '../join';
 import { type ColorPickerPresetContext, type ColorPickerPresetValue } from './color-picker.interfaces';
@@ -53,7 +54,7 @@ let nextColorPickerId: number = 0;
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ColorPicker implements FormValueControl<string> {
+export class ColorPicker extends FormControlState implements FormValueControl<string> {
   /** Current six-digit hex color. */
   public readonly value: ModelSignal<string> = model<string>('#000000');
 
@@ -80,8 +81,6 @@ export class ColorPicker implements FormValueControl<string> {
   public readonly fluid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Shows the editable hex value beside the native color picker. */
   public readonly showInput: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
-  /** Applies external form or business-validation semantics and styling in addition to local hex validation. */
-  public readonly invalid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 
   /** Emits when focus leaves the complete picker. */
   public readonly touch: OutputEmitterRef<void> = output();
@@ -95,6 +94,7 @@ export class ColorPicker implements FormValueControl<string> {
   private readonly picker: Signal<ElementRef<HTMLInputElement>> = viewChild.required('pickerElement');
 
   protected readonly localInvalid: WritableSignal<boolean> = signal(false);
+  protected readonly showInvalid: Signal<boolean> = computed((): boolean => this.isInvalid() || this.localInvalid());
 
   protected readonly inputValue: Signal<string> = computed(() => this.draft() ?? this.value().toUpperCase());
   protected readonly controlId: Signal<string> = computed(() => this.id() ?? this.generatedId);

@@ -30,6 +30,6 @@ export class InputSurface {
   public readonly size: InputSignal<FormControlSize> = input<FormControlSize>('md');
   /** Expands the surface to the available width. */
   public readonly fluid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
-  /** Applies the invalid appearance to the complete field surface. */
+  /** Forces the invalid appearance. The surface also follows the visible invalid state of its control. */
   public readonly invalid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 }

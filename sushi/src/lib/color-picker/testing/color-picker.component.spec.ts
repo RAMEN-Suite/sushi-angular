@@ -201,3 +201,26 @@ describe('ColorPicker public and disabled behavior', (): void => {
     expect(fixture.componentInstance.touches).toBe(1);
   });
 });
+
+@Component({
+  imports: [ColorPicker],
+  template: `<sui-color-picker ariaLabel="Accent color" invalid [touched]="touched()" [(value)]="value" />`,
+})
+class InvalidColorPickerHost {
+  public readonly touched: WritableSignal<boolean> = signal<boolean>(false);
+  public readonly value: WritableSignal<string> = signal('#123456');
+}
+
+describe('ColorPicker validation state', (): void => {
+  it('shows external invalid state only after the control is touched', (): void => {
+    const fixture: ComponentFixture<InvalidColorPickerHost> = render(InvalidColorPickerHost);
+    const text: Element = query(fixture, 'input[type="text"]');
+
+    expect(text.hasAttribute('aria-invalid')).toBe(false);
+
+    fixture.componentInstance.touched.set(true);
+    fixture.detectChanges();
+
+    expect(text.getAttribute('aria-invalid')).toBe('true');
+  });
+});

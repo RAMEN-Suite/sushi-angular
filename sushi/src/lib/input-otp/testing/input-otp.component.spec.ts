@@ -12,6 +12,7 @@ import { InputOtp } from '../input-otp.component';
       ariaDescribedby="verification-hint"
       [disabled]="disabled()"
       [invalid]="invalid()"
+      [touched]="touched()"
       [joined]="joined()"
       [length]="4"
       [masked]="masked()"
@@ -25,6 +26,7 @@ class InputOtpHost {
   public readonly control: Signal<InputOtp> = viewChild.required(InputOtp);
   public readonly disabled: WritableSignal<boolean> = signal<boolean>(false);
   public readonly invalid: WritableSignal<boolean> = signal<boolean>(false);
+  public readonly touched: WritableSignal<boolean> = signal<boolean>(false);
   public readonly joined: WritableSignal<boolean> = signal<boolean>(false);
   public readonly masked: WritableSignal<boolean> = signal<boolean>(false);
   public readonly numeric: WritableSignal<boolean> = signal<boolean>(true);
@@ -60,8 +62,14 @@ describe('InputOtp semantics', (): void => {
     expect(input.type).toBe('password');
     expect(input.inputMode).toBe('text');
     expect(input.pattern).toBe('.{4}');
-    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
     expect(label.classList.contains('otp-joined')).toBe(true);
+
+    fixture.componentInstance.touched.set(true);
+    fixture.detectChanges();
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(label.classList.contains('otp-error')).toBe(true);
   });
 });
 

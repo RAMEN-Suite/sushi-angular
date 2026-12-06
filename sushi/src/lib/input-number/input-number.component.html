@@ -8,7 +8,7 @@
     [class.input-sm]="size() === 'sm'"
     [class.input-lg]="size() === 'lg'"
     [class.input-xl]="size() === 'xl'"
-    [class.input-error]="invalid()"
+    [class.input-error]="isInvalid()"
     [class.cursor-not-allowed]="disabled()"
     [class.sui-internal-disabled-opacity]="disabled()"
   >
@@ -31,7 +31,7 @@
       [attr.aria-valuemin]="min()"
       [attr.aria-valuemax]="max()"
       [attr.aria-valuenow]="value()"
-      [attr.aria-invalid]="invalid() || null"
+      [attr.aria-invalid]="isInvalid() || null"
       role="spinbutton"
       (focus)="handleFocus()"
       (input)="handleInput($event)"
