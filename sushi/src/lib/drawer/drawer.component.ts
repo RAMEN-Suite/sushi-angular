@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkTrapFocus, FocusMonitor } from '@angular/cdk/a11y';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import {
   afterRenderEffect,
@@ -92,6 +92,7 @@ export class Drawer {
 
   private readonly breakpointObserver: BreakpointObserver = inject(BreakpointObserver);
   private readonly document: Document = inject(DOCUMENT);
+  private readonly focusMonitor: FocusMonitor = inject(FocusMonitor);
   private readonly viewport: Signal<BreakpointState> = toSignal(
     this.breakpointObserver.observe(Object.values(DRAWER_BREAKPOINTS)),
     { initialValue: { breakpoints: {}, matches: false } },
@@ -194,6 +195,6 @@ export class Drawer {
   private restoreFocus(): void {
     const restoreTarget: HTMLElement | null = this.restoreTarget;
     this.restoreTarget = null;
-    restoreTarget?.focus({ preventScroll: true });
+    if (restoreTarget) this.focusMonitor.focusVia(restoreTarget, 'program', { preventScroll: true });
   }
 }
