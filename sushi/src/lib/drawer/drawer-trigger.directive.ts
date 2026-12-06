@@ -1,17 +1,29 @@
 import {
   booleanAttribute,
+  computed,
   Directive,
   ElementRef,
   inject,
   input,
   type InputSignal,
   type InputSignalWithTransform,
+  type Signal,
 } from '@angular/core';
+import { OVERLAY_TRIGGER_OPEN } from '../internal/overlay-trigger-state';
 import { type Drawer } from './drawer.component';
 
 /** Opens and closes a Drawer from a native button. */
 @Directive({
   selector: 'button[suiDrawerTrigger]',
+  providers: [
+    {
+      provide: OVERLAY_TRIGGER_OPEN,
+      useFactory: (): Signal<boolean> => {
+        const trigger: DrawerTrigger = inject(DrawerTrigger);
+        return computed((): boolean => trigger.drawer().isOpen());
+      },
+    },
+  ],
   host: {
     type: 'button',
     '[attr.aria-controls]': 'drawer().drawerId',

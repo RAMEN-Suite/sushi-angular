@@ -4,6 +4,7 @@ import { type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '../../../../testing/test-utils';
+import { Drawer, DrawerTrigger } from '../../drawer';
 import { Menu, MenuTrigger } from '../../menu';
 import { Tooltip } from '../tooltip.directive';
 
@@ -186,6 +187,17 @@ describe('Tooltip keyboard reentry', (): void => {
   });
 });
 
+@Component({
+  imports: [Tooltip, Drawer, DrawerTrigger],
+  template: `
+    <button suiTooltip="Settings help" [suiDrawerTrigger]="drawer">Settings</button>
+    <sui-drawer #drawer="suiDrawer" ariaLabel="Settings" />
+  `,
+})
+class DrawerHost {
+  public readonly drawer: Signal<Drawer> = viewChild.required(Drawer);
+}
+
 describe('Tooltip overlay coordination', (): void => {
   it('keeps help closed throughout a programmatically opened associated menu', (): void => {
     const fixture: ComponentFixture<MenuHost> = render(MenuHost);
@@ -201,6 +213,16 @@ describe('Tooltip overlay coordination', (): void => {
 
     fixture.componentInstance.menu().close();
     fixture.detectChanges();
+
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it('keeps help closed while an associated drawer is open', (): void => {
+    const fixture: ComponentFixture<DrawerHost> = render(DrawerHost);
+    const tooltip: Tooltip = fixture.debugElement.query(By.directive(Tooltip)).injector.get(Tooltip);
+    fixture.componentInstance.drawer().show();
+    fixture.detectChanges();
+    tooltip.show();
 
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
