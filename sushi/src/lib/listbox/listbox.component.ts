@@ -27,9 +27,10 @@ import { Button } from '../button';
 import { Checkbox } from '../checkbox';
 import { FormControlState } from '../form-control';
 import { InputSurface, InputSurfaceControl } from '../input-surface';
-import { filterSelectionOption } from '../selection';
+import { compareSelectionValues, filterSelectionOption } from '../selection';
 import { Spinner } from '../spinner';
 import {
+  type ListboxCompareWith,
   type ListboxFilterContext,
   type ListboxGroupContext,
   type ListboxItemContext,
@@ -94,6 +95,8 @@ export class Listbox<O extends ListboxOption = ListboxOption>
 
   /** Fixed options available for selection. */
   public readonly options: InputSignal<readonly O[]> = input.required<readonly O[]>();
+  /** Compares object values when reference identity is not sufficient. Primitive values use the default comparator. */
+  public readonly compareWith: InputSignal<ListboxCompareWith> = input<ListboxCompareWith>(compareSelectionValues);
   /** Enables selection of more than one option. */
   public readonly multiple: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Limits the visible list height in pixels before it scrolls. */
@@ -169,8 +172,12 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   }));
   protected readonly listboxValue: Signal<ListboxValue[]> = computed((): ListboxValue[] => {
     const value: ListboxModelValue = this.value();
-    if (isMultipleValue(value)) return [...value];
-    return value === null ? [] : [value];
+    if (value === null) return [];
+    const values: readonly ListboxValue[] = isMultipleValue(value) ? value : [value];
+    return values.map(
+      (selected: ListboxValue): ListboxValue =>
+        this.options().find((option: O): boolean => this.compareWith()(option.value, selected))?.value ?? selected,
+    );
   });
   protected readonly visibleOptions: Signal<readonly O[]> = computed((): readonly O[] => {
     const query: string = this.query();

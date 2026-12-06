@@ -3,7 +3,7 @@ import { type ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { query, queryAll, render } from '../../../../testing/test-utils';
 import { Listbox } from '../listbox.component';
-import type { ListboxModelValue, ListboxOption } from '../listbox.interfaces';
+import type { ListboxCompareWith, ListboxModelValue, ListboxOption, ListboxValue } from '../listbox.interfaces';
 import { ListboxFilterTemplate, ListboxItemTemplate } from '../listbox.templates';
 
 interface RamenOption extends ListboxOption {
@@ -121,6 +121,30 @@ describe('Listbox selection', (): void => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.value()).toEqual([]);
+  });
+});
+
+@Component({
+  imports: [Listbox],
+  template: `<sui-listbox ariaLabel="Broths" multiple [options]="options" [compareWith]="sameBroth" [(value)]="value" />`,
+})
+class ComparedListboxHost {
+  public readonly options: readonly ListboxOption[] = [
+    { label: 'Tonkotsu', value: { id: 1 } },
+    { label: 'Shio', value: { id: 2 } },
+  ];
+  public readonly value: WritableSignal<ListboxModelValue> = signal<ListboxModelValue>([{ id: 2 }]);
+  public readonly sameBroth: ListboxCompareWith = (first: ListboxValue, second: ListboxValue): boolean =>
+    typeof first === 'object' && typeof second === 'object' && 'id' in first && 'id' in second && first.id === second.id;
+}
+
+describe('Listbox value comparison', (): void => {
+  it('selects object values that match through compareWith', (): void => {
+    const fixture: ComponentFixture<ComparedListboxHost> = render(ComparedListboxHost);
+    const [tonkotsu, shio] = queryAll(fixture, '[role="option"]');
+
+    expect(shio?.getAttribute('aria-selected')).toBe('true');
+    expect(tonkotsu?.getAttribute('aria-selected')).toBe('false');
   });
 });
 

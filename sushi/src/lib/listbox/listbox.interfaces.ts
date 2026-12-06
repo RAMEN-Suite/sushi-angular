@@ -1,10 +1,12 @@
-import { type SelectionFilterContext, type SelectionOption } from '../selection';
+import { type SelectionCompareWith, type SelectionFilterContext, type SelectionOption } from '../selection';
 import { type SelectionValue } from '../sushi.types';
 
 /** Value accepted by a listbox option. */
 export type ListboxValue = SelectionValue;
 /** Selected value for single selection or values for multiple selection. */
 export type ListboxModelValue = ListboxValue | readonly ListboxValue[] | null;
+/** Decides whether two listbox values identify the same option. */
+export type ListboxCompareWith = SelectionCompareWith;
 /** Selectable item rendered by a listbox. */
 export interface ListboxOption extends SelectionOption {
   /** Optional group name used to arrange related options. */
