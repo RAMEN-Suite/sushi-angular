@@ -76,7 +76,7 @@ describe('InputNumber value and formatting', (): void => {
     expect(root.textContent).toContain('net');
   });
 
-  it('parses localized input and clamps it to the configured range', (): void => {
+  it('parses localized input and clears the value when emptied', (): void => {
     const fixture: ComponentFixture<InputNumberHost> = render(InputNumberHost);
     const input: HTMLInputElement = query(fixture, 'input');
     input.dispatchEvent(new FocusEvent('focus'));
@@ -84,16 +84,36 @@ describe('InputNumber value and formatting', (): void => {
 
     expect(input.value).toBe('8');
 
-    input.value = '99,5 €';
+    input.value = '9,5 €';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    fixture.detectChanges();
 
-    expect(fixture.componentInstance.value()).toBe(12);
+    expect(fixture.componentInstance.value()).toBe(9.5);
 
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
 
     expect(fixture.componentInstance.value()).toBeNull();
+  });
+});
+
+describe('InputNumber range', (): void => {
+  it('keeps out-of-range input while typing and clamps it on blur', (): void => {
+    const fixture: ComponentFixture<InputNumberHost> = render(InputNumberHost);
+    const input: HTMLInputElement = query(fixture, 'input');
+    input.dispatchEvent(new FocusEvent('focus'));
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBe(1);
+    expect(input.value).toBe('1');
+
+    input.value = '99';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBe(12);
   });
 });
 

@@ -157,10 +157,10 @@ export class InputNumber implements FormValueControl<number | null> {
     const normalized: string = input.value
       .replaceAll(group, '')
       .replace(decimal, '.')
-      .replace(/[^\d+-.]/g, '');
+      .replace(/[^\d.+-]/g, '');
     const parsed: number = Number(normalized);
 
-    this.value.set(normalized && Number.isFinite(parsed) ? this.clamp(parsed) : null);
+    this.value.set(normalized && Number.isFinite(parsed) ? parsed : null);
   }
 
   protected adjust(direction: 1 | -1): void {
@@ -174,6 +174,8 @@ export class InputNumber implements FormValueControl<number | null> {
   }
 
   protected handleBlur(): void {
+    const value: number | null = this.value();
+    if (value !== null && this.clamp(value) !== value) this.value.set(this.clamp(value));
     this.editing.set(false);
     this.touch.emit();
   }
