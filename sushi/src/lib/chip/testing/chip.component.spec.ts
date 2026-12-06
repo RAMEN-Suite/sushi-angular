@@ -43,6 +43,12 @@ describe('Chip', (): void => {
   });
 });
 
+@Component({
+  imports: [Chip],
+  template: `<sui-chip label="Static"><button type="button">Action</button></sui-chip>`,
+})
+class StaticChipHost {}
+
 describe('Chip removal', (): void => {
   it('emits removal only once after repeated activation', (): void => {
     const fixture: ComponentFixture<ChipHost> = render(ChipHost);
@@ -76,10 +82,18 @@ describe('Chip removal', (): void => {
     fixture.detectChanges();
     const chip: HTMLElement = query(fixture, 'sui-chip') as HTMLElement;
     chip.focus();
-    press(chip, 'Backspace');
+    const event: KeyboardEvent = press(chip, 'Backspace');
 
+    expect(event.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(chip);
     expect(chip.getAttribute('aria-disabled')).toBe('true');
     expect(fixture.componentInstance.removeCount).toBe(0);
+  });
+
+  it('leaves keys from a non-removable chip untouched', (): void => {
+    const fixture: ComponentFixture<StaticChipHost> = render(StaticChipHost);
+    const event: KeyboardEvent = press(query(fixture, 'sui-chip button'), 'Enter');
+
+    expect(event.defaultPrevented).toBe(false);
   });
 });

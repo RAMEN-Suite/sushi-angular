@@ -94,9 +94,9 @@ export class Chip {
   protected readonly removed: WritableSignal<boolean> = signal(false);
 
   protected handleRemove(event: Event): void {
+    if (!this.removable() || this.disabled() || this.removed()) return;
     event.preventDefault();
     event.stopPropagation();
-    if (!this.removable() || this.disabled() || this.removed()) return;
     this.removed.set(true);
     this.remove.emit(event);
   }
