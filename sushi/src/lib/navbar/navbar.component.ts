@@ -53,6 +53,8 @@ export class Navbar<I extends NavbarItem = NavbarItem> {
   public readonly items: InputSignal<readonly I[]> = input<readonly I[]>([]);
   /** Accessible label for the navigation landmark. */
   public readonly ariaLabel: InputSignal<string> = input<string>('Primary navigation');
+  /** Accessible label for the responsive navigation toggle. */
+  public readonly toggleLabel: InputSignal<string> = input<string>('Toggle navigation');
   /** Whether narrow layouts collapse behind a toggle. */
   public readonly collapsible: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Container width at which the expanded layout begins. Use `md` when a compact navigation fits sooner. */

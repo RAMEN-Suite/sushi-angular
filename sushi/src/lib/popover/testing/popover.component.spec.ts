@@ -17,7 +17,7 @@ class Host {
 @Component({
   imports: [Popover, PopoverTrigger],
   template: `<button [suiPopoverTrigger]="popover">Share</button
-    ><sui-popover #popover ariaLabel="Share" showCloseButton>Content</sui-popover>`,
+    ><sui-popover #popover ariaLabel="Share" closeLabel="Schließen" showCloseButton>Content</sui-popover>`,
 })
 class ClosableHost {}
 
@@ -62,7 +62,7 @@ describe('Popover dismissal', (): void => {
     trigger.click();
     fixture.detectChanges();
 
-    const close: HTMLButtonElement | null = document.querySelector('button[aria-label="Close"]');
+    const close: HTMLButtonElement | null = document.querySelector('button[aria-label="Schließen"]');
     if (!close) throw new Error('Expected the Popover close action to be visible.');
     close.click();
     fixture.detectChanges();

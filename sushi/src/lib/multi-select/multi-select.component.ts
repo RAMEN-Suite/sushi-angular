@@ -103,6 +103,10 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
   public readonly emptyMessage: InputSignal<string> = input<string>('No options available');
   /** Message shown while options are loading. */
   public readonly loadingMessage: InputSignal<string> = input<string>('Loading options');
+  /** Formats the live announcement of the selection count, including singular and plural forms. */
+  public readonly selectionMessage: InputSignal<(count: number) => string> = input<(count: number) => string>(
+    (count: number): string => `${count} ${count === 1 ? 'option selected' : 'options selected'}`,
+  );
   /** Label displayed beside the select-all checkbox. */
   public readonly selectAllLabel: InputSignal<string> = input<string>('Select all');
 
@@ -235,7 +239,9 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
     disabled: this.disabled(),
     toggleAll: (): void => this.handleToggleAll(),
   }));
-  protected readonly selectionAnnouncement: Signal<string> = computed(() => `${this.selectedOptions().length} options selected`);
+  protected readonly selectionAnnouncement: Signal<string> = computed(() =>
+    this.selectionMessage()(this.selectedOptions().length),
+  );
 
   public constructor() {
     super();

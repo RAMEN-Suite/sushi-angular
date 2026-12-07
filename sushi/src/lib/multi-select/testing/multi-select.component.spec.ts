@@ -263,13 +263,23 @@ describe('MultiSelect extension surfaces', (): void => {
 
 @Component({
   imports: [MultiSelect],
-  template: `<sui-multi-select showClear clearLabel="Auswahl löschen" [options]="options" [value]="['miso']" />`,
+  template: `
+    <sui-multi-select
+      showClear
+      clearLabel="Auswahl löschen"
+      [options]="options"
+      [selectionMessage]="selectionMessage"
+      [value]="['miso']"
+    />
+  `,
 })
 class LocalizedMultiSelectHost {
   public readonly options: readonly MultiSelectOption[] = [{ label: 'Miso', value: 'miso' }];
+  public readonly selectionMessage: (count: number) => string = (count: number): string => `${count} ausgewählt`;
 }
 
-it('translates the MultiSelect clear action', (): void => {
+it('translates the MultiSelect clear action and selection announcement', (): void => {
   const fixture: ComponentFixture<LocalizedMultiSelectHost> = render(LocalizedMultiSelectHost);
   expect(query(fixture, '[aria-label="Auswahl löschen"]')).toBeTruthy();
+  expect(query(fixture, '.sr-only[aria-live="polite"]').textContent).toBe('1 ausgewählt');
 });

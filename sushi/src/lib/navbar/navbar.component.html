@@ -51,7 +51,7 @@
     <div class="navbar-end gap-1">
       <ng-content select="[suiNavbarAction]" />
       @if (collapsible() && hasContent()) {
-        <button suiButton suiNavbarToggle size="sm" shape="square" severity="neutral" variant="text">
+        <button suiButton suiNavbarToggle size="sm" shape="square" severity="neutral" variant="text" [attr.aria-label]="toggleLabel()">
           <svg lucideMenu class="size-5" aria-hidden="true"></svg>
         </button>
       }

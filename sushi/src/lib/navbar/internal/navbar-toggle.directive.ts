@@ -10,7 +10,6 @@ import { NavbarState } from './navbar.state';
   host: {
     class: 'sui-navbar__toggle',
     type: 'button',
-    'aria-label': 'Toggle navigation',
     '[attr.aria-controls]': 'state.contentId',
     '[attr.aria-expanded]': 'state.expanded()',
     '(click)': 'state.toggle()',

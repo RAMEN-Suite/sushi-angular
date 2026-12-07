@@ -10,7 +10,7 @@
     type="button"
     tabindex="-1"
     [disabled]="!dismissible()"
-    [attr.aria-label]="dismissible() ? 'Close drawer' : null"
+    [attr.aria-label]="dismissible() ? closeLabel() : null"
     [attr.aria-hidden]="dismissible() ? null : 'true'"
     (click)="handleBackdrop($event)"
   ></button>

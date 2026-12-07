@@ -99,7 +99,7 @@ function createPositions(placement: PopoverPlacement, offset: number): Connected
             severity="neutral"
             variant="text"
             class="sui-popover__close"
-            aria-label="Close"
+            [attr.aria-label]="closeLabel()"
             (click)="hide(true)"
           >
             <svg lucideX class="size-4" aria-hidden="true"></svg>
@@ -123,6 +123,8 @@ export class Popover {
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
   /** ID of the visible element that labels the Popover. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
+  /** Accessible label for the close action. */
+  public readonly closeLabel: InputSignal<string> = input<string>('Close');
   /** Allows pointer interaction outside the Popover to close it. */
   public readonly dismissible: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Allows Escape to close the Popover independently of outside dismissal. */

@@ -192,3 +192,17 @@ describe('Navbar projected content', (): void => {
     expect(query(fixture, 'sui-navbar').getAttribute('data-collapse-at')).toBe('md');
   });
 });
+
+@Component({
+  imports: [Navbar],
+  template: `<sui-navbar toggleLabel="Navigation umschalten" [items]="items" />`,
+})
+class LocalizedNavbarHost {
+  public readonly items: readonly NavbarItem[] = items;
+}
+
+it('translates the Navbar navigation toggle', (): void => {
+  const fixture: ComponentFixture<LocalizedNavbarHost> = render(LocalizedNavbarHost);
+
+  expect(query(fixture, 'button[aria-label="Navigation umschalten"]')).toBeTruthy();
+});

@@ -74,6 +74,10 @@ export class DataView<T> {
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible name for the optional layout selector. */
   public readonly layoutLabel: InputSignal<string> = input<string>('Layout');
+  /** Label for the list layout option. */
+  public readonly listLabel: InputSignal<string> = input<string>('List');
+  /** Label for the grid layout option. */
+  public readonly gridLabel: InputSignal<string> = input<string>('Grid');
   /** Message shown when no items are available. */
   public readonly emptyMessage: InputSignal<string> = input<string>('No items found');
   /** Message announced while items are loading. */
@@ -141,7 +145,7 @@ export class DataView<T> {
 
   protected readonly layoutOptions: Signal<readonly SelectButtonOption[]> = computed((): readonly SelectButtonOption[] =>
     this.layouts().map((layout: DataViewLayout): SelectButtonOption => ({
-      label: layout === 'list' ? 'List' : 'Grid',
+      label: layout === 'list' ? this.listLabel() : this.gridLabel(),
       value: layout,
     })),
   );

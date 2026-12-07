@@ -44,6 +44,8 @@ export class Code {
   public readonly buttonShape: InputSignal<ButtonShape | null> = input<ButtonShape | null>('square');
   /** Provides the accessible name of the default copy button. */
   public readonly buttonAriaLabel: InputSignal<string> = input<string>('Copy code');
+  /** Provides the accessible name of the default copy button after a successful copy. */
+  public readonly copiedAriaLabel: InputSignal<string> = input<string>('Code copied');
 
   protected readonly codeLines: Signal<readonly CodeLine[]> = contentChildren(CodeLine, { descendants: true });
   protected readonly buttonOnRef: Signal<TemplateRef<void> | undefined> = contentChild(CodeButtonOnTemplate, {

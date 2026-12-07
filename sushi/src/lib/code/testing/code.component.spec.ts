@@ -120,3 +120,21 @@ describe('Code clipboard guards', (): void => {
     expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
   });
 });
+
+@Component({
+  imports: [Code, CodeLine],
+  template: `<sui-code buttonAriaLabel="Code kopieren" copiedAriaLabel="Code kopiert"><code suiCodeLine>alpha</code></sui-code>`,
+})
+class LocalizedCodeHost {}
+
+it('translates the Code copy button before and after copying', (): void => {
+  const fixture: ComponentFixture<LocalizedCodeHost> = render(LocalizedCodeHost);
+  const button: HTMLButtonElement = query(fixture, 'button');
+
+  expect(button.getAttribute('aria-label')).toBe('Code kopieren');
+
+  button.click();
+  fixture.detectChanges();
+
+  expect(button.getAttribute('aria-label')).toBe('Code kopiert');
+});

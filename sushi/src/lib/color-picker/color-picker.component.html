@@ -11,7 +11,7 @@
     [value]="value()"
     [disabled]="disabled()"
     [attr.aria-disabled]="disabled() || null"
-    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() + '. Current color ' + value()"
+    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() + '. ' + currentColorMessage()(value())"
     [attr.aria-labelledby]="ariaLabelledby()"
     [attr.aria-describedby]="describedBy()"
     (input)="handleColorInput($event)"
@@ -34,7 +34,7 @@
       [value]="inputValue()"
       [disabled]="disabled()"
       [attr.aria-disabled]="disabled() || null"
-      [attr.aria-label]="id() || ariaLabelledby() ? null : 'Hex color value'"
+      [attr.aria-label]="id() || ariaLabelledby() ? null : hexLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"
       [attr.aria-describedby]="describedBy()"
       (input)="handleTextInput($event)"
@@ -46,12 +46,12 @@
 @if (localInvalid()) {
   <p class="text-error" [id]="errorId()" role="alert">{{ invalidMessage() }}</p>
 }
-<span class="sr-only" aria-live="polite">Selected color {{ value() }}</span>
+<span class="sr-only" aria-live="polite">{{ currentColorMessage()(value()) }}</span>
 @if (presets().length > 0) {
   <div
     class="sui-color-picker__presets flex flex-wrap"
     role="radiogroup"
-    [attr.aria-label]="ariaLabelledby() ? null : 'Preset colors'"
+    [attr.aria-label]="ariaLabelledby() ? null : presetsLabel()"
     [attr.aria-labelledby]="ariaLabelledby()"
   >
     @for (option of options(); track $index; let index = $index) {

@@ -74,6 +74,16 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** IDs of elements that describe the picker. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
+  /** Accessible label for the hex text input when no ID or labelled-by reference is supplied. */
+  public readonly hexLabel: InputSignal<string> = input<string>('Hex color value');
+  /** Accessible label for the preset radiogroup when no labelled-by reference is supplied. */
+  public readonly presetsLabel: InputSignal<string> = input<string>('Preset colors');
+  /** Label for the custom-color option that follows the presets. */
+  public readonly customLabel: InputSignal<string> = input<string>('Custom');
+  /** Formats the current color for the native picker's accessible name and live announcements. */
+  public readonly currentColorMessage: InputSignal<(color: string) => string> = input<(color: string) => string>(
+    (color: string): string => `Current color ${color}`,
+  );
 
   /** Disables color entry, focus, and preset selection. */
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
@@ -119,7 +129,7 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
       };
     });
     const customColor: string = isPreset ? this.customColor() : current;
-    return [...options, { color: customColor, label: 'Custom', custom: true, selected: !isPreset, disabled: false }];
+    return [...options, { color: customColor, label: this.customLabel(), custom: true, selected: !isPreset, disabled: false }];
   });
 
   private readonly generatedId: string = `sui-color-picker-${nextColorPickerId++}`;

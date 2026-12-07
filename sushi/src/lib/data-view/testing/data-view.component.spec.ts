@@ -121,3 +121,22 @@ describe('DataView collection states', (): void => {
     expect(queryAll(fixture, '[role="navigation"]')).toHaveLength(0);
   });
 });
+
+@Component({
+  imports: [DataView, DataViewItemTemplate],
+  template: `
+    <sui-data-view ariaLabel="Rezepte" listLabel="Liste" gridLabel="Raster" [items]="items" [layouts]="['list', 'grid']">
+      <ng-template [suiDataViewItem]="items" let-item>{{ item }}</ng-template>
+    </sui-data-view>
+  `,
+})
+class LocalizedDataViewHost {
+  public readonly items: readonly string[] = ['Miso'];
+}
+
+it('translates the DataView layout options', (): void => {
+  const fixture: ComponentFixture<LocalizedDataViewHost> = render(LocalizedDataViewHost);
+
+  expect(query(fixture, '[aria-label="Liste"]')).toBeTruthy();
+  expect(query(fixture, '[aria-label="Raster"]')).toBeTruthy();
+});

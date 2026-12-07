@@ -224,3 +224,31 @@ describe('ColorPicker validation state', (): void => {
     expect(text.getAttribute('aria-invalid')).toBe('true');
   });
 });
+
+@Component({
+  imports: [ColorPicker],
+  template: `
+    <sui-color-picker
+      ariaLabel="Akzentfarbe"
+      hexLabel="Hex-Wert"
+      presetsLabel="Vorgaben"
+      customLabel="Eigene"
+      value="#123456"
+      [currentColorMessage]="currentColorMessage"
+      [presets]="['#ff0000']"
+    />
+  `,
+})
+class LocalizedColorPickerHost {
+  public readonly currentColorMessage: (color: string) => string = (color: string): string => `Aktuelle Farbe ${color}`;
+}
+
+it('translates ColorPicker labels and color announcements', (): void => {
+  const fixture: ComponentFixture<LocalizedColorPickerHost> = render(LocalizedColorPickerHost);
+
+  expect(query(fixture, 'input[type="color"]').getAttribute('aria-label')).toBe('Akzentfarbe. Aktuelle Farbe #123456');
+  expect(query(fixture, 'input[type="text"]').getAttribute('aria-label')).toBe('Hex-Wert');
+  expect(query(fixture, '[role="radiogroup"]').getAttribute('aria-label')).toBe('Vorgaben');
+  expect(query(fixture, '[aria-label="Eigene (#123456)"]')).toBeTruthy();
+  expect(query(fixture, '[aria-live="polite"]').textContent).toBe('Aktuelle Farbe #123456');
+});

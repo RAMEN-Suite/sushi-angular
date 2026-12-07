@@ -10,7 +10,7 @@
         severity="neutral"
         size="sm"
         [shape]="buttonShape()"
-        [attr.aria-label]="isCopied() ? 'Code copied' : buttonAriaLabel()"
+        [attr.aria-label]="isCopied() ? copiedAriaLabel() : buttonAriaLabel()"
         (click)="copyCodeLines()"
       >
         @if (isCopied()) {

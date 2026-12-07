@@ -62,6 +62,8 @@ export class Drawer {
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>('Drawer');
   /** ID of a visible element that labels the Drawer. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
+  /** Accessible label for the backdrop that closes a dismissible Drawer. */
+  public readonly closeLabel: InputSignal<string> = input<string>('Close drawer');
   /** IDs of elements that describe the Drawer. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
   /** Allows Escape and backdrop clicks to close the Drawer. */

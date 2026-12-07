@@ -217,3 +217,15 @@ it('cancels pending Drawer focus when the component is destroyed', (): void => {
     cancel.mockRestore();
   }
 });
+
+@Component({
+  imports: [Drawer],
+  template: `<sui-drawer ariaLabel="Einstellungen" closeLabel="Seitenleiste schließen" />`,
+})
+class LocalizedDrawerHost {}
+
+it('translates the Drawer backdrop close action', (): void => {
+  const fixture: ComponentFixture<LocalizedDrawerHost> = render(LocalizedDrawerHost);
+
+  expect(query(fixture, '.drawer-overlay').getAttribute('aria-label')).toBe('Seitenleiste schließen');
+});
