@@ -21,7 +21,7 @@
       [class.collapse-open]="context.expanded"
     >
       <div class="sui-accordion__heading">
-        <h3 class="contents">
+        <div class="contents" role="heading" [attr.aria-level]="headingLevel()">
           <button
             ngAccordionTrigger
             type="button"
@@ -47,7 +47,7 @@
               }
             </span>
           </button>
-        </h3>
+        </div>
 
         @if (actionsTemplate(); as actions) {
           <div class="sui-accordion__actions" role="group" [attr.aria-label]="item.label()" (keydown)="handleContentKeydown($event)">

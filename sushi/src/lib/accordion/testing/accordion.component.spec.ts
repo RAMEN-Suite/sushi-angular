@@ -188,3 +188,23 @@ describe('Accordion panel controls', (): void => {
     }
   });
 });
+
+@Component({
+  imports: [Accordion, AccordionItem],
+  template: `
+    <sui-accordion [headingLevel]="level">
+      <ng-template suiAccordionItem value="broth" label="Broth">Miso</ng-template>
+    </sui-accordion>
+  `,
+})
+class HeadingLevelHost {
+  public level: number = 2;
+}
+
+it('exposes item triggers as headings at the configured level', (): void => {
+  const fixture: ComponentFixture<HeadingLevelHost> = render(HeadingLevelHost);
+  const heading: Element = query(fixture, '[role="heading"]');
+
+  expect(heading.getAttribute('aria-level')).toBe('2');
+  expect(heading.querySelector('button')?.textContent).toContain('Broth');
+});

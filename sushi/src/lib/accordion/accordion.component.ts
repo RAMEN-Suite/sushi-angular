@@ -20,6 +20,7 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { LucideChevronDown } from '@lucide/angular';
+import { integerAtLeast } from '../number.transforms';
 import { AccordionItem } from './accordion-item.directive';
 import {
   type AccordionItemContext,
@@ -29,6 +30,10 @@ import {
   type AccordionVariant,
 } from './accordion.interfaces';
 import { AccordionActionsTemplate, AccordionHeaderTemplate, AccordionIndicatorTemplate } from './accordion.templates';
+
+function headingLevel(value: unknown): number {
+  return Math.min(6, integerAtLeast(value, 1));
+}
 
 /** Organizes related content into accessible expandable sections. */
 @Component({
@@ -62,6 +67,8 @@ export class Accordion {
   public readonly softDisabled: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Wraps arrow-key navigation between the first and last trigger. */
   public readonly wrap: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
+  /** Heading level of each item trigger, from 1 to 6, so the accordion fits the page outline. */
+  public readonly headingLevel: InputSignalWithTransform<number, unknown> = input(3, { transform: headingLevel });
 
   protected readonly items: Signal<readonly AccordionItem[]> = contentChildren(AccordionItem);
   protected readonly headerTemplate: Signal<TemplateRef<AccordionItemContext> | undefined> = contentChild(

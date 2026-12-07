@@ -39,7 +39,7 @@ describe('Accordion sibling actions', (): void => {
     const action: HTMLButtonElement = requireItem(buttons, 1);
 
     expect(action.getAttribute('aria-label')).toBe('Add Bowls');
-    expect(action.closest('h3')).toBeNull();
+    expect(action.closest('[role="heading"]')).toBeNull();
     expect(action.parentElement?.closest('button')).toBeNull();
     expect(action.getAttribute('data-expanded')).toBe('false');
     expect(requireItem(buttons, 3).disabled).toBe(true);
