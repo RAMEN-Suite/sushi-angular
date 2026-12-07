@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { query, queryAll, render } from '../../../../testing/test-utils';
 import { Listbox } from '../listbox.component';
 import type { ListboxCompareWith, ListboxModelValue, ListboxOption, ListboxValue } from '../listbox.interfaces';
-import { ListboxFilterTemplate, ListboxItemTemplate } from '../listbox.templates';
+import { ListboxFilterTemplate, ListboxGroupTemplate, ListboxItemTemplate } from '../listbox.templates';
 
 interface RamenOption extends ListboxOption {
   readonly note: string;
@@ -279,4 +279,29 @@ it('translates the Listbox select-all and clear-all actions', (): void => {
   action.click();
   fixture.detectChanges();
   expect(action.textContent).toContain('Auswahl leeren');
+});
+
+@Component({
+  imports: [Listbox, ListboxGroupTemplate],
+  template: `<sui-listbox filter filterLabel="Optionen filtern" [options]="options">
+    <ng-template suiListboxGroup let-group let-option="option" let-index="index">
+      <span data-group>{{ group }}:{{ option.label }}:{{ index }}</span>
+    </ng-template>
+  </sui-listbox>`,
+})
+class GroupedListboxHost {
+  public readonly options: readonly ListboxOption[] = [
+    { label: 'Miso', value: 'miso', group: 'Classic' },
+    { label: 'Yuzu', value: 'yuzu', group: 'Seasonal' },
+  ];
+}
+
+it('names the filter and exposes the first option and index to group headings', (): void => {
+  const fixture: ComponentFixture<GroupedListboxHost> = render(GroupedListboxHost);
+
+  expect(query(fixture, 'input[type="search"]').getAttribute('aria-label')).toBe('Optionen filtern');
+  expect(queryAll(fixture, '[data-group]').map((group: Element): string | null => group.textContent)).toEqual([
+    'Classic:Miso:0',
+    'Seasonal:Yuzu:1',
+  ]);
 });

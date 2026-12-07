@@ -23,7 +23,7 @@
               class="text-base"
               [value]="query()"
               [placeholder]="filterPlaceholder()"
-              [attr.aria-label]="filterPlaceholder()"
+              [attr.aria-label]="filterLabel()"
               [readonly]="disabled() || readOnly()"
               [attr.aria-disabled]="disabled() || null"
               (input)="handleFilter($event)"
@@ -74,7 +74,7 @@
       @if (option.group && option.group !== visibleOptions()[index - 1]?.group) {
         <div class="px-4 pt-4 pb-2 text-xs font-semibold tracking-wide text-(--sui-color-muted) uppercase" role="presentation">
           @if (groupTemplate(); as template) {
-            <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="groupContext(option)" />
+            <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="groupContext(option.group, option, index)" />
           } @else {
             {{ option.group }}
           }

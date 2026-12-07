@@ -31,9 +31,13 @@ export interface ListboxItemContext<O extends ListboxOption = ListboxOption> {
 }
 
 /** Context exposed to a listbox group template. */
-export interface ListboxGroupContext {
+export interface ListboxGroupContext<O extends ListboxOption = ListboxOption> {
   /** Group name, available as the implicit template value. */
   readonly $implicit: string;
   /** Name of the rendered option group. */
   readonly group: string;
+  /** First option represented by the group heading. */
+  readonly option: O;
+  /** Zero-based position of the group heading. */
+  readonly index: number;
 }

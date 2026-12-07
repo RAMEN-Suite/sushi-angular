@@ -48,6 +48,9 @@ import {
   ListboxItemTemplate,
 } from './listbox.templates';
 
+/** Distance in pixels from the end of the list at which the next page is requested. */
+const LOAD_MORE_THRESHOLD: number = 48;
+
 function isMultipleValue(value: ListboxModelValue): value is readonly ListboxValue[] {
   return Array.isArray(value);
 }
@@ -105,6 +108,8 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   public readonly filter: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Placeholder displayed by the text filter. */
   public readonly filterPlaceholder: InputSignal<string> = input<string>('Filter options');
+  /** Accessible name of the text filter. */
+  public readonly filterLabel: InputSignal<string> = input<string>('Filter options');
   /** Shows checkbox controls for multiple selection. */
   public readonly checkbox: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Shows a select-all action in multiple mode. */
@@ -141,7 +146,7 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   protected readonly filterTemplate: Signal<TemplateRef<ListboxFilterContext> | undefined> = contentChild(ListboxFilterTemplate, {
     read: TemplateRef,
   });
-  protected readonly groupTemplate: Signal<TemplateRef<ListboxGroupContext> | undefined> = contentChild(ListboxGroupTemplate, {
+  protected readonly groupTemplate: Signal<TemplateRef<ListboxGroupContext<O>> | undefined> = contentChild(ListboxGroupTemplate, {
     read: TemplateRef,
   });
   protected readonly itemTemplate: Signal<TemplateRef<ListboxItemContext<O>> | undefined> = contentChild(ListboxItemTemplate, {
@@ -241,7 +246,7 @@ export class Listbox<O extends ListboxOption = ListboxOption>
     if (!this.lazy() || this.loading()) return;
     const element: EventTarget | null = event.currentTarget;
     if (!(element instanceof HTMLElement)) return;
-    if (element.scrollHeight - element.scrollTop - element.clientHeight > 48) return;
+    if (element.scrollHeight - element.scrollTop - element.clientHeight > LOAD_MORE_THRESHOLD) return;
     const offset: number = this.options().length;
     if (this.loadedOffset() === offset) return;
     this.loadedOffset.set(offset);
@@ -259,7 +264,7 @@ export class Listbox<O extends ListboxOption = ListboxOption>
     };
   }
 
-  protected groupContext(option: O): ListboxGroupContext {
-    return { $implicit: option.group ?? '', group: option.group ?? '' };
+  protected groupContext(group: string, option: O, index: number): ListboxGroupContext<O> {
+    return { $implicit: group, group, option, index };
   }
 }
