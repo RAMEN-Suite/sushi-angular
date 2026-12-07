@@ -77,6 +77,14 @@ Use an optional source binding on contextual collection templates, such as `[sui
 
 Document every public declaration and member in its source. Describe consumer behavior, not TypeScript syntax.
 
+Every text the component renders or announces is a separate input with an English default, so applications can translate it:
+
+- `…Label` for visible labels and accessible names, such as `closeLabel` or `previousLabel`.
+- `…Message` for status, empty, loading and error messages, such as `emptyMessage`.
+- A formatter function for text that contains values, such as `pageLabel: (page: number) => string` or `selectionMessage: (count: number) => string`. The function owns singular and plural forms.
+
+Do not group texts into one object input. Locale-dependent formatting follows `LOCALE_ID` unless the consumer passes a locale. Live regions announce changes the user caused, not the initial or loaded value.
+
 ## 3. Export it
 
 Export the public declarations from the feature barrel:
@@ -217,6 +225,7 @@ Inspect the component's Examples, Interface, and Theming pages in both themes. R
 
 - The public API contains only consumer concepts and has JSDoc.
 - Native semantics, keyboard behavior, focus, disabled states, and ARIA are correct.
+- Every rendered or announced text can be replaced through an input.
 - Examples use only public APIs and show the important states.
 - Public visual roles have documented tokens.
 - Unit tests cover logic and semantics; E2E exists only for browser contracts.
