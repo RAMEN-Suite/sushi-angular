@@ -1,6 +1,4 @@
 import { DOCUMENT } from '@angular/common';
-import { CdkTrapFocus, FocusMonitor } from '@angular/cdk/a11y';
-import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import {
   afterRenderEffect,
   booleanAttribute,
@@ -9,6 +7,7 @@ import {
   computed,
   contentChild,
   DestroyRef,
+  type ElementRef,
   inject,
   input,
   type InputSignal,
@@ -18,8 +17,11 @@ import {
   output,
   type OutputEmitterRef,
   type Signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { CdkTrapFocus, FocusMonitor } from '@angular/cdk/a11y';
+import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import { type DrawerCloseReason, type DrawerPersistentAt, type DrawerPlacement, type DrawerSize } from './drawer.interfaces';
 import { DrawerFooter, DrawerHeader } from './drawer-slots.directive';
 
@@ -80,6 +82,7 @@ export class Drawer {
 
   protected readonly header: Signal<DrawerHeader | undefined> = contentChild(DrawerHeader);
   protected readonly footer: Signal<DrawerFooter | undefined> = contentChild(DrawerFooter);
+  protected readonly panel: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('panel');
 
   /** Stable ID referenced by Drawer triggers. */
   public readonly drawerId: string = `sui-drawer-${++nextDrawerId}`;
@@ -148,8 +151,7 @@ export class Drawer {
 
   protected handleSideTransitionEnd(event: TransitionEvent): void {
     if (event.target !== event.currentTarget || event.propertyName !== 'visibility' || !this.modalOpen()) return;
-    const panel: HTMLElement | null = this.document.getElementById(this.drawerId);
-    if (!panel?.contains(this.document.activeElement)) this.focusPanel();
+    if (!this.panel().nativeElement.contains(this.document.activeElement)) this.focusPanel();
   }
 
   private syncModalState(): void {
@@ -186,12 +188,12 @@ export class Drawer {
   }
 
   private focusPanel(): void {
-    const panel: HTMLElement | null = this.document.getElementById(this.drawerId);
-    const initialTarget: HTMLElement | null =
-      panel?.querySelector<HTMLElement>(
+    const panel: HTMLElement = this.panel().nativeElement;
+    const initialTarget: HTMLElement =
+      panel.querySelector<HTMLElement>(
         '[autofocus], button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
       ) ?? panel;
-    initialTarget?.focus({ preventScroll: true });
+    initialTarget.focus({ preventScroll: true });
   }
 
   private restoreFocus(): void {

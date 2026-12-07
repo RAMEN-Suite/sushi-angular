@@ -23,23 +23,17 @@ export class NavbarDropdown {
       return;
     }
 
-    if (event.target instanceof Element && event.target.closest('a, button')) {
-      this.close();
-    }
+    if (event.target instanceof Element && event.target.closest('a, button')) this.close();
   }
 
   protected handleFocusOut(event: FocusEvent): void {
-    if (event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget)) {
-      return;
-    }
+    if (event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget)) return;
 
     this.close();
   }
 
   protected handleEscape(event: Event): void {
-    if (!this.element.open) {
-      return;
-    }
+    if (!this.element.open) return;
 
     event.preventDefault();
     event.stopPropagation();
@@ -48,9 +42,7 @@ export class NavbarDropdown {
   }
 
   protected handleToggle(): void {
-    if (!this.element.open) {
-      return;
-    }
+    if (!this.element.open) return;
 
     const navbar: HTMLElement | null = this.element.closest<HTMLElement>('.sui-navbar');
     navbar

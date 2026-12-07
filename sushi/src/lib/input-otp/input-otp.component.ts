@@ -9,7 +9,6 @@ import {
   type InputSignalWithTransform,
   model,
   type ModelSignal,
-  numberAttribute,
   output,
   type OutputEmitterRef,
   type Signal,
@@ -17,6 +16,7 @@ import {
 } from '@angular/core';
 import { type FormValueControl } from '@angular/forms/signals';
 import { FormControlState, type FormControlSize } from '../form-control';
+import { positiveInteger } from '../number.transforms';
 
 /** Edits a fixed-length one-time code through one accessible native input. */
 @Component({
@@ -30,7 +30,7 @@ export class InputOtp extends FormControlState implements FormValueControl<strin
   public readonly value: ModelSignal<string> = model<string>('');
 
   /** Number of characters accepted and displayed. */
-  public readonly length: InputSignalWithTransform<number, unknown> = input(6, { transform: numberAttribute });
+  public readonly length: InputSignalWithTransform<number, unknown> = input(6, { transform: positiveInteger });
   /** Sets the slot height and text size. */
   public readonly size: InputSignal<FormControlSize> = input<FormControlSize>('md');
 

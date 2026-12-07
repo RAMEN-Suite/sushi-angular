@@ -8,8 +8,8 @@ import {
   type InputSignalWithTransform,
   type Signal,
 } from '@angular/core';
-import { type AvatarMaskHalf, type AvatarShape, type AvatarSize, type AvatarStatus } from './avatar.interfaces';
 import { Mask, type MaskShape } from '../mask';
+import { type AvatarMaskHalf, type AvatarShape, type AvatarSize, type AvatarStatus } from './avatar.interfaces';
 
 /** Displays an image or fallback identity with optional presence state and masking. */
 @Component({

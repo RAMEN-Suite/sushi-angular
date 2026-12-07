@@ -1,5 +1,5 @@
 import { Directive, input, type InputSignal } from '@angular/core';
-import { FormControlState } from './form-control-state';
+import { FormControlState } from './form-control.state';
 import { type FormControlSeverity, type FormControlSize } from './form-control.interfaces';
 
 /** Shared severity and size inputs for selection controls. */

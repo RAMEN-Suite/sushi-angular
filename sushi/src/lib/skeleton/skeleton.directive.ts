@@ -9,7 +9,7 @@ import { type SkeletonVariant } from './skeleton.interfaces';
     '[class.sui-skeleton--static]': '!animated()',
     '[class.skeleton-text]': 'variant() === "text"',
     '[class.sui-skeleton--text]': 'variant() === "text"',
-    '[attr.aria-hidden]': 'true',
+    '[attr.aria-hidden]': '"true"',
   },
 })
 export class Skeleton {

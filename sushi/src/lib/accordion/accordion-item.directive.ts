@@ -12,10 +12,6 @@ import { type AccordionItemContext, type AccordionValue } from './accordion.inte
 /** Defines one accordion heading, value, and content template. */
 @Directive({ selector: 'ng-template[suiAccordionItem]' })
 export class AccordionItem {
-  public static ngTemplateContextGuard(_directive: AccordionItem, _context: unknown): _context is AccordionItemContext {
-    return true;
-  }
-
   /** Identifies the item in the parent value model. */
   public readonly value: InputSignal<AccordionValue> = input.required<AccordionValue>();
   /** Sets the visible heading text. */
@@ -26,4 +22,8 @@ export class AccordionItem {
   public readonly preserveContent: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
 
   public readonly template: TemplateRef<AccordionItemContext> = inject<TemplateRef<AccordionItemContext>>(TemplateRef);
+
+  public static ngTemplateContextGuard(_directive: AccordionItem, _context: unknown): _context is AccordionItemContext {
+    return true;
+  }
 }

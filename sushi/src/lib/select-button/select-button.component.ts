@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   contentChild,
+  type ElementRef,
   input,
   type InputSignal,
   type InputSignalWithTransform,
@@ -13,6 +14,7 @@ import {
   type OutputEmitterRef,
   type Signal,
   TemplateRef,
+  viewChildren,
 } from '@angular/core';
 import { type FormValueControl } from '@angular/forms/signals';
 import { Button } from '../button';
@@ -81,6 +83,8 @@ export class SelectButton implements FormValueControl<SelectButtonValue | null> 
       read: TemplateRef,
     },
   );
+  protected readonly buttons: Signal<readonly ElementRef<HTMLButtonElement>[]> =
+    viewChildren<ElementRef<HTMLButtonElement>>('option');
 
   protected isDisabled(option: SelectButtonOption): boolean {
     return this.disabled() || Boolean(option.disabled);
@@ -127,12 +131,7 @@ export class SelectButton implements FormValueControl<SelectButtonValue | null> 
     const option: SelectButtonOption | undefined = options[nextIndex];
     if (!option) return;
 
-    const target: EventTarget | null = event.currentTarget;
-    if (!(target instanceof HTMLElement)) return;
-    const parent: HTMLElement | null = target.parentElement;
-    if (!parent) return;
-    const buttons: NodeListOf<HTMLButtonElement> = parent.querySelectorAll('button[role="radio"]');
-    buttons.item(nextIndex).focus();
+    this.buttons()[nextIndex]?.nativeElement.focus();
     this.handleSelection(option);
   }
 }

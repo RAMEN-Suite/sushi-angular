@@ -1,8 +1,9 @@
 <li role="presentation" class="relative" [class.cursor-not-allowed]="item().disabled || disabled()">
-  @if (item().items?.length) {
+  @let items = item().items ?? [];
+  @if (items.length) {
     <sui-menu-level
       #submenu
-      [items]="item().items!"
+      [items]="items"
       [id]="submenuId()"
       [disabled]="disabled()"
       [nested]="true"

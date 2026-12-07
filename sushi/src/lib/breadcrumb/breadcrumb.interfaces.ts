@@ -1,6 +1,6 @@
 /** One destination in a Breadcrumb trail. */
 export interface BreadcrumbItem<T = string> {
-  /** Consumer value exposed to templates and selection logic. */
+  /** Unique consumer value that identifies the item and is exposed to item templates. */
   readonly value: T;
   /** Visible destination label. */
   readonly label: string;

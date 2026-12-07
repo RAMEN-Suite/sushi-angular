@@ -18,7 +18,7 @@ import {
   LucideTriangleExclamationPoint,
   LucideX,
 } from '@lucide/angular';
-import type { LucideIconData } from '@lucide/angular';
+import { type LucideIconData } from '@lucide/angular';
 import { Button } from '../button';
 import { Message, type MessageSeverity } from '../message';
 import { positiveInteger } from '../number.transforms';

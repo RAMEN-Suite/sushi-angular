@@ -15,6 +15,7 @@
     (click)="handleBackdrop($event)"
   ></button>
   <section
+    #panel
     class="sui-drawer__panel"
     [cdkTrapFocus]="modalOpen()"
     [id]="drawerId"

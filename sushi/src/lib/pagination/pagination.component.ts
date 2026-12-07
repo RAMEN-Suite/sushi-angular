@@ -20,17 +20,16 @@ import { AutoFocus } from '../auto-focus';
 import { Button } from '../button';
 import { Input } from '../input';
 import { integerAtLeast, nonNegativeInteger, positiveInteger } from '../number.transforms';
-import { Select } from '../select';
-import type { SelectModelValue, SelectOption } from '../select';
-import type {
-  PaginationNavigation,
-  PaginationNavigationContext,
-  PaginationPageContext,
-  PaginationReportContext,
-  PaginationSeverity,
-  PaginationSize,
-  PaginationState,
-  PaginationVariant,
+import { Select, type SelectModelValue, type SelectOption } from '../select';
+import {
+  type PaginationNavigation,
+  type PaginationNavigationContext,
+  type PaginationPageContext,
+  type PaginationReportContext,
+  type PaginationSeverity,
+  type PaginationSize,
+  type PaginationState,
+  type PaginationVariant,
 } from './pagination.interfaces';
 import { PaginationNavigationTemplate, PaginationPageTemplate, PaginationReportTemplate } from './pagination.templates';
 

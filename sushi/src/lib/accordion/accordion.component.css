@@ -127,10 +127,7 @@
   color: var(--sui-accordion-content-color);
 }
 
-.sui-accordion__group--sm .sui-accordion__panel {
-  font-size: var(--sui-font-size-body);
-}
-
+.sui-accordion__group--sm .sui-accordion__panel,
 .sui-accordion__group--md .sui-accordion__panel {
   font-size: var(--sui-font-size-body);
 }

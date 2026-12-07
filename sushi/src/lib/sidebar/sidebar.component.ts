@@ -1,5 +1,4 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +11,7 @@ import {
   type Signal,
   TemplateRef,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Navbar, type NavbarItem, NavbarItemTemplate } from '../navbar';
 import { Menu, MenuItemTemplate, MenuTrigger } from '../menu';
 import { SidebarGroupTemplate, SidebarItemTemplate } from './sidebar.templates';

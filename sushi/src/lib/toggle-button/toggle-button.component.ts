@@ -90,7 +90,6 @@ export class ToggleButton implements FormCheckboxControl {
 
   protected handleToggle(): void {
     if (this.disabled() || this.loading()) return;
-    const checked: boolean = !this.checked();
-    this.checked.set(checked);
+    this.checked.update((checked: boolean): boolean => !checked);
   }
 }

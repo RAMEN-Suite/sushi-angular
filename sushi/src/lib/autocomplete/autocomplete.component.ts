@@ -17,6 +17,7 @@ import {
   numberAttribute,
   output,
   type OutputEmitterRef,
+  Renderer2,
   signal,
   type Signal,
   TemplateRef,
@@ -209,6 +210,7 @@ export class Autocomplete<O extends AutocompleteOption = AutocompleteOption>
   protected readonly positions: ConnectedPosition[] = [SELECTION_BELOW, SELECTION_ABOVE];
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
+  private readonly renderer: Renderer2 = inject(Renderer2);
   private editSession: Readonly<{ value: AutocompleteValue }> | null = null;
   private queryTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -349,17 +351,20 @@ export class Autocomplete<O extends AutocompleteOption = AutocompleteOption>
   }
 
   private listenForKeydown(): void {
-    const element: HTMLElement = this.combobox().element;
-    const listener: (event: KeyboardEvent) => void = (event: KeyboardEvent): void => {
-      if (event.isComposing) {
-        event.stopImmediatePropagation();
-        return;
-      }
-      if (event.key === 'Escape') this.handleEscape(event);
-    };
     // Restore the edit before Angular Aria closes the popup and finalizes its value.
-    element.addEventListener('keydown', listener, { capture: true });
-    this.destroyRef.onDestroy(() => element.removeEventListener('keydown', listener, { capture: true }));
+    const stopListening: () => void = this.renderer.listen(
+      this.combobox().element,
+      'keydown',
+      (event: KeyboardEvent): void => {
+        if (event.isComposing) {
+          event.stopImmediatePropagation();
+          return;
+        }
+        if (event.key === 'Escape') this.handleEscape(event);
+      },
+      { capture: true },
+    );
+    this.destroyRef.onDestroy(stopListening);
   }
 
   private beginEdit(): void {
