@@ -12,24 +12,6 @@ export type PaginationVariant = 'plain' | 'joined';
 /** Navigation actions rendered around the numbered page links. */
 export type PaginationNavigation = 'first' | 'previous' | 'next' | 'last';
 
-/** Accessible labels used by pagination navigation. */
-export interface PaginationLabels {
-  /** First-page action. */
-  readonly first: string;
-  /** Previous-page action. */
-  readonly previous: string;
-  /** Next-page action. */
-  readonly next: string;
-  /** Last-page action. */
-  readonly last: string;
-  /** Editable current-page field. */
-  readonly pageInput: string;
-  /** Page-size selector. */
-  readonly pageSize: string;
-  /** Numbered page action. */
-  readonly page: (page: number) => string;
-}
-
 /** Current pagination boundaries exposed to reports and page templates. */
 export interface PaginationState {
   /** Current one-based page. */

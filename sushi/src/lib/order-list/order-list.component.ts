@@ -6,7 +6,6 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  computed,
   contentChild,
   ElementRef,
   inject,
@@ -30,7 +29,6 @@ import { FormControlState } from '../form-control';
 import { Menu, type MenuItem, MenuTrigger } from '../menu';
 import {
   type OrderListItemContext,
-  type OrderListLabels,
   type OrderListOption,
   type OrderListReorderEvent,
   type OrderListSize,
@@ -44,19 +42,6 @@ interface FocusRequest {
   readonly value: OrderListValue;
   readonly scroll: boolean;
 }
-
-const DEFAULT_LABELS: OrderListLabels = {
-  reorder: (item: OrderListOption): string => `Reorder ${item.label}`,
-  moveUp: 'Move up',
-  moveDown: 'Move down',
-  moveToTop: 'Move to top',
-  moveToBottom: 'Move to bottom',
-  empty: 'No items available',
-  instructions:
-    'Click the handle for move actions. Alt (Option on Mac) + Up/Down moves one position; add Shift to move to the start/end.',
-  moved: (event: OrderListReorderEvent, count: number): string =>
-    `Moved ${event.item.label} to position ${event.currentIndex + 1} of ${count}`,
-};
 
 let nextOrderListId: number = 0;
 
@@ -95,8 +80,31 @@ export class OrderList<I extends OrderListOption = OrderListOption>
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** IDs of additional descriptions of the list. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
-  /** Partial translations of movement labels, instructions and announcements. */
-  public readonly labels: InputSignal<Partial<OrderListLabels<I>>> = input<Partial<OrderListLabels<I>>>({});
+  /** Formats the accessible name of an item's combined drag handle and movement menu. */
+  public readonly reorderLabel: InputSignal<(item: I) => string> = input<(item: I) => string>(
+    (item: I): string => `Reorder ${item.label}`,
+  );
+  /** Label for the action that moves an item one position earlier. */
+  public readonly moveUpLabel: InputSignal<string> = input<string>('Move up');
+  /** Label for the action that moves an item one position later. */
+  public readonly moveDownLabel: InputSignal<string> = input<string>('Move down');
+  /** Label for the action that moves an item to the beginning. */
+  public readonly moveToTopLabel: InputSignal<string> = input<string>('Move to top');
+  /** Label for the action that moves an item to the end. */
+  public readonly moveToBottomLabel: InputSignal<string> = input<string>('Move to bottom');
+  /** Message shown when the collection is empty. */
+  public readonly emptyMessage: InputSignal<string> = input<string>('No items available');
+  /** Instructions associated with each handle. */
+  public readonly instructionsMessage: InputSignal<string> = input<string>(
+    'Click the handle for move actions. Alt (Option on Mac) + Up/Down moves one position; add Shift to move to the start/end.',
+  );
+  /** Formats the live announcement after a move. */
+  public readonly movedMessage: InputSignal<(event: OrderListReorderEvent<I>, count: number) => string> = input<
+    (event: OrderListReorderEvent<I>, count: number) => string
+  >(
+    (event: OrderListReorderEvent<I>, count: number): string =>
+      `Moved ${event.item.label} to position ${event.currentIndex + 1} of ${count}`,
+  );
   /** Emits after an actual move, with indexes in the complete collection. */
   public readonly reordered: OutputEmitterRef<OrderListReorderEvent<I>> = output();
   /** Emits when movement completes or focus leaves the collection. */
@@ -110,10 +118,6 @@ export class OrderList<I extends OrderListOption = OrderListOption>
   private readonly handles: Signal<readonly ElementRef<HTMLButtonElement>[]> = viewChildren('handle', { read: ElementRef });
   private readonly menus: Signal<readonly Menu[]> = viewChildren(Menu);
 
-  protected readonly text: Signal<OrderListLabels<I>> = computed((): OrderListLabels<I> => ({
-    ...DEFAULT_LABELS,
-    ...this.labels(),
-  }));
   protected readonly announcement: WritableSignal<string> = signal('');
   protected readonly instructionsId: string = `sui-order-list-instructions-${++nextOrderListId}`;
   protected readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -145,12 +149,11 @@ export class OrderList<I extends OrderListOption = OrderListOption>
   protected actions(item: I, index: number): readonly MenuItem<MoveAction>[] {
     const blocked: boolean = !this.canReorder(item);
     const last: number = this.value().length - 1;
-    const text: OrderListLabels<I> = this.text();
     return [
-      { label: text.moveUp, value: 'up', disabled: blocked || index === 0 },
-      { label: text.moveToTop, value: 'top', disabled: blocked || index === 0 },
-      { label: text.moveDown, value: 'down', disabled: blocked || index === last },
-      { label: text.moveToBottom, value: 'bottom', disabled: blocked || index === last },
+      { label: this.moveUpLabel(), value: 'up', disabled: blocked || index === 0 },
+      { label: this.moveToTopLabel(), value: 'top', disabled: blocked || index === 0 },
+      { label: this.moveDownLabel(), value: 'down', disabled: blocked || index === last },
+      { label: this.moveToBottomLabel(), value: 'bottom', disabled: blocked || index === last },
     ];
   }
 
@@ -230,7 +233,7 @@ export class OrderList<I extends OrderListOption = OrderListOption>
 
     this.pendingFocus.set({ value: source.value, scroll });
     this.value.set(items);
-    this.announcement.set(this.text().moved(event, items.length));
+    this.announcement.set(this.movedMessage()(event, items.length));
     this.reordered.emit(event);
     this.touch.emit();
   }

@@ -22,7 +22,14 @@
     <sui-order-list
       ariaLabel="Properties"
       [reorderable]="sorting()"
-      [labels]="labels"
+      moveUpLabel="Nach oben"
+      moveDownLabel="Nach unten"
+      moveToTopLabel="An den Anfang"
+      moveToBottomLabel="Ans Ende"
+      emptyMessage="Keine Eigenschaften"
+      instructionsMessage="Menü zum Verschieben öffnen. Alt/Option+Pfeil verschiebt einen Platz; mit Umschalt geht es an den Anfang oder ans Ende."
+      [reorderLabel]="reorderLabel"
+      [movedMessage]="movedMessage"
       [(value)]="draft"
       (reordered)="message.set('Unsaved order. Save or cancel your changes.')">
       <ng-template [suiOrderListItem]="draft()" let-property>

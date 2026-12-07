@@ -23,7 +23,6 @@ import { integerAtLeast, nonNegativeInteger, positiveInteger } from '../number.t
 import { Select } from '../select';
 import type { SelectModelValue, SelectOption } from '../select';
 import type {
-  PaginationLabels,
   PaginationNavigation,
   PaginationNavigationContext,
   PaginationPageContext,
@@ -34,16 +33,6 @@ import type {
   PaginationVariant,
 } from './pagination.interfaces';
 import { PaginationNavigationTemplate, PaginationPageTemplate, PaginationReportTemplate } from './pagination.templates';
-
-const DEFAULT_LABELS: PaginationLabels = {
-  first: 'First page',
-  previous: 'Previous page',
-  next: 'Next page',
-  last: 'Last page',
-  pageInput: 'Edit current page',
-  pageSize: 'Items per page',
-  page: (page: number): string => `Page ${page}`,
-};
 
 /** Navigates a one-based page model across a known collection size. */
 @Component({
@@ -97,8 +86,26 @@ export class Pagination {
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>('Pagination');
   /** ID of an element that names the navigation. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
-  /** Accessible labels for navigation and page actions. */
-  public readonly labels: InputSignal<PaginationLabels> = input<PaginationLabels>(DEFAULT_LABELS);
+  /** Accessible label for the first-page action. */
+  public readonly firstLabel: InputSignal<string> = input<string>('First page');
+  /** Accessible label for the previous-page action. */
+  public readonly previousLabel: InputSignal<string> = input<string>('Previous page');
+  /** Accessible label for the next-page action. */
+  public readonly nextLabel: InputSignal<string> = input<string>('Next page');
+  /** Accessible label for the last-page action. */
+  public readonly lastLabel: InputSignal<string> = input<string>('Last page');
+  /** Accessible label for the editable current-page field. */
+  public readonly pageInputLabel: InputSignal<string> = input<string>('Edit current page');
+  /** Accessible label for the page-size selector. */
+  public readonly pageSizeLabel: InputSignal<string> = input<string>('Items per page');
+  /** Formats the accessible label of a numbered page action. */
+  public readonly pageLabel: InputSignal<(page: number) => string> = input<(page: number) => string>(
+    (page: number): string => `Page ${page}`,
+  );
+  /** Formats the default item-range report. */
+  public readonly reportMessage: InputSignal<(state: PaginationState) => string> = input<(state: PaginationState) => string>(
+    (state: PaginationState): string => `${state.firstItem}–${state.lastItem} of ${state.totalItems}`,
+  );
 
   /** Shows direct links to a moving window of pages. */
   public readonly showPageLinks: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
@@ -188,7 +195,7 @@ export class Pagination {
       ...this.state(),
       $implicit: navigation,
       navigation,
-      label: this.labels()[navigation],
+      label: this.navigationLabel(navigation),
     };
   }
 
@@ -220,5 +227,15 @@ export class Pagination {
 
   private clamp(page: number): number {
     return Math.min(this.pageCount(), Math.max(1, Math.floor(page) || 1));
+  }
+
+  private navigationLabel(navigation: PaginationNavigation): string {
+    const labels: Readonly<Record<PaginationNavigation, string>> = {
+      first: this.firstLabel(),
+      previous: this.previousLabel(),
+      next: this.nextLabel(),
+      last: this.lastLabel(),
+    };
+    return labels[navigation];
   }
 }

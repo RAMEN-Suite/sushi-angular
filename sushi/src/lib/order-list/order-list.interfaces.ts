@@ -34,23 +34,3 @@ export interface OrderListReorderEvent<I extends OrderListOption = OrderListOpti
   /** New index in the complete collection. */
   readonly currentIndex: number;
 }
-
-/** Localisable text and formatters. Override only the entries needed by the application. */
-export interface OrderListLabels<I extends OrderListOption = OrderListOption> {
-  /** Accessible name of the combined drag handle and movement menu. */
-  readonly reorder: (item: I) => string;
-  /** Menu action that moves an item one position earlier. */
-  readonly moveUp: string;
-  /** Menu action that moves an item one position later. */
-  readonly moveDown: string;
-  /** Menu action that moves an item to the beginning. */
-  readonly moveToTop: string;
-  /** Menu action that moves an item to the end. */
-  readonly moveToBottom: string;
-  /** Message displayed for an empty collection. */
-  readonly empty: string;
-  /** Instructions associated with each handle. */
-  readonly instructions: string;
-  /** Live announcement after a move. */
-  readonly moved: (event: OrderListReorderEvent<I>, count: number) => string;
-}

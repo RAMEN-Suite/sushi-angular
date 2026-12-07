@@ -3,12 +3,7 @@ import { type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { press, query, queryAll, render } from '../../../../testing/test-utils';
 import { OrderList } from '../order-list.component';
-import {
-  type OrderListLabels,
-  type OrderListOption,
-  type OrderListReorderEvent,
-  type OrderListValue,
-} from '../order-list.interfaces';
+import { type OrderListOption, type OrderListReorderEvent, type OrderListValue } from '../order-list.interfaces';
 import { OrderListItemTemplate } from '../order-list.templates';
 
 const items: readonly OrderListOption[] = Object.freeze([
@@ -26,7 +21,9 @@ const items: readonly OrderListOption[] = Object.freeze([
       [disabled]="disabled()"
       [reorderable]="reorderable()"
       [dragDrop]="dragDrop()"
-      [labels]="labels()"
+      [emptyMessage]="emptyMessage()"
+      [moveDownLabel]="moveDownLabel()"
+      [movedMessage]="movedMessage()"
       [invalid]="invalid()"
       [touched]="touched()"
       [(value)]="value"
@@ -46,7 +43,12 @@ class Host {
   public readonly disabled: WritableSignal<boolean> = signal(false);
   public readonly reorderable: WritableSignal<boolean> = signal(true);
   public readonly dragDrop: WritableSignal<boolean> = signal(true);
-  public readonly labels: WritableSignal<Partial<OrderListLabels>> = signal({});
+  public readonly emptyMessage: WritableSignal<string> = signal('No items available');
+  public readonly moveDownLabel: WritableSignal<string> = signal('Move down');
+  public readonly movedMessage: WritableSignal<(event: OrderListReorderEvent, count: number) => string> = signal(
+    (event: OrderListReorderEvent, count: number): string =>
+      `Moved ${event.item.label} to position ${event.currentIndex + 1} of ${count}`,
+  );
   public readonly invalid: WritableSignal<boolean> = signal(false);
   public readonly touched: WritableSignal<boolean> = signal(false);
   public touches: number = 0;
@@ -90,7 +92,7 @@ describe('OrderList rendering and form state', (): void => {
     fixture.detectChanges();
     expect(queryAll(fixture, '[data-item]')[0]?.getAttribute('data-item')).toBe('last');
     fixture.componentInstance.value.set([]);
-    fixture.componentInstance.labels.set({ empty: 'Keine Einträge' });
+    fixture.componentInstance.emptyMessage.set('Keine Einträge');
     fixture.detectChanges();
     fixture.componentInstance.control().focus();
     expect(query(fixture, 'ol').textContent).toContain('Keine Einträge');
@@ -154,10 +156,8 @@ describe('OrderList keyboard movement', (): void => {
 describe('OrderList movement menu', (): void => {
   it('exposes boundary states and moves with localised labels and announcements', async (): Promise<void> => {
     const fixture: ComponentFixture<Host> = render(Host);
-    fixture.componentInstance.labels.set({
-      moveDown: 'Nach unten',
-      moved: (event): string => `Position ${event.currentIndex + 1}`,
-    });
+    fixture.componentInstance.moveDownLabel.set('Nach unten');
+    fixture.componentInstance.movedMessage.set((event: OrderListReorderEvent): string => `Position ${event.currentIndex + 1}`);
     fixture.detectChanges();
     const actions: readonly HTMLElement[] = await menu(fixture, 'first');
     expect(actions[0]?.getAttribute('aria-disabled')).toBe('true');

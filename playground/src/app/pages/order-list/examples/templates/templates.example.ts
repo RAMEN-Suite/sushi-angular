@@ -8,7 +8,7 @@ import {
   LucideLockKeyhole,
   LucideType,
 } from '@lucide/angular';
-import { Button, OrderList, OrderListItemTemplate, type OrderListLabels, type OrderListOption } from '@sushi-kit/angular';
+import { Button, OrderList, OrderListItemTemplate, type OrderListOption, type OrderListReorderEvent } from '@sushi-kit/angular';
 
 interface Property extends OrderListOption {
   readonly type: 'String' | 'Date';
@@ -45,17 +45,11 @@ export class OrderListTemplatesExample {
   protected readonly draft: WritableSignal<readonly Property[]> = signal(this.saved());
   protected readonly message: WritableSignal<string> = signal('Choose Sort properties to change the order.');
   protected readonly sorting: WritableSignal<boolean> = signal(false);
-  protected readonly labels: Partial<OrderListLabels<Property>> = {
-    reorder: (item: Property): string => `${item.label} verschieben`,
-    moveUp: 'Nach oben',
-    moveDown: 'Nach unten',
-    moveToTop: 'An den Anfang',
-    moveToBottom: 'Ans Ende',
-    empty: 'Keine Eigenschaften',
-    instructions:
-      'Menü zum Verschieben öffnen. Alt/Option+Pfeil verschiebt einen Platz; mit Umschalt geht es an den Anfang oder ans Ende.',
-    moved: (event, count): string => `${event.item.label}: Position ${event.currentIndex + 1} von ${count}`,
-  };
+  protected readonly reorderLabel: (item: Property) => string = (item: Property): string => `${item.label} verschieben`;
+  protected readonly movedMessage: (event: OrderListReorderEvent<Property>, count: number) => string = (
+    event: OrderListReorderEvent<Property>,
+    count: number,
+  ): string => `${event.item.label}: Position ${event.currentIndex + 1} von ${count}`;
 
   protected start(): void {
     this.draft.set(this.saved());

@@ -3,7 +3,7 @@ import { type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { press, query, queryAll, render } from '../../../../testing/test-utils';
 import { Pagination } from '../pagination.component';
-import type { PaginationVariant } from '../pagination.interfaces';
+import type { PaginationState, PaginationVariant } from '../pagination.interfaces';
 import { PaginationNavigationTemplate, PaginationPageTemplate, PaginationReportTemplate } from '../pagination.templates';
 
 @Component({
@@ -210,4 +210,35 @@ describe('Pagination disabled state', (): void => {
     expect(fixture.componentInstance.page()).toBe(5);
     expect(queryAll(fixture, 'input')).toHaveLength(0);
   });
+});
+
+@Component({
+  imports: [Pagination],
+  template: `
+    <sui-pagination
+      showReport
+      firstLabel="Erste Seite"
+      previousLabel="Vorherige Seite"
+      nextLabel="Nächste Seite"
+      lastLabel="Letzte Seite"
+      [pageLabel]="pageLabel"
+      [reportMessage]="reportMessage"
+      [totalItems]="30"
+    />
+  `,
+})
+class LocalizedPaginationHost {
+  public readonly pageLabel: (page: number) => string = (page: number): string => `Seite ${page}`;
+  public readonly reportMessage: (state: PaginationState) => string = (state: PaginationState): string =>
+    `${state.firstItem}–${state.lastItem} von ${state.totalItems}`;
+}
+
+it('translates Pagination actions and its report', (): void => {
+  const fixture: ComponentFixture<LocalizedPaginationHost> = render(LocalizedPaginationHost);
+  const root: HTMLElement = fixture.nativeElement as HTMLElement;
+
+  for (const label of ['Erste Seite', 'Vorherige Seite', 'Nächste Seite', 'Letzte Seite', 'Seite 2']) {
+    expect(query(fixture, `[aria-label="${label}"]`)).toBeTruthy();
+  }
+  expect(root.textContent).toContain('1–10 von 30');
 });
