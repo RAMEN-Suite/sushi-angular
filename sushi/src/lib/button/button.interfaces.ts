@@ -7,4 +7,4 @@ export type ButtonVariant = 'link' | 'outlined' | 'soft' | 'dash' | 'text';
 /** Size scale available to buttons. */
 export type ButtonSize = ComponentSize;
 /** Width and geometry options available to buttons. */
-export type ButtonShape = 'default' | 'fluid' | 'circle' | 'square';
+export type ButtonShape = 'fluid' | 'circle' | 'square';
