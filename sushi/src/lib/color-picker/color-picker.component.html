@@ -46,7 +46,7 @@
 @if (localInvalid()) {
   <p class="text-error" [id]="errorId()" role="alert">{{ invalidMessage() }}</p>
 }
-<span class="sr-only" aria-live="polite">{{ currentColorMessage()(value()) }}</span>
+<span class="sr-only" aria-live="polite">{{ announcement() }}</span>
 @if (presets().length > 0) {
   <div
     class="sui-color-picker__presets flex flex-wrap"

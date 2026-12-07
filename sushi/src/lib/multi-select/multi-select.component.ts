@@ -246,8 +246,11 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
     toggleAll: (): void => this.handleToggleAll(),
   }));
   protected readonly selectionAnnouncement: Signal<string> = computed(() =>
-    this.selectionMessage()(this.selectedOptions().length),
+    this.changed() ? this.selectionMessage()(this.selectedOptions().length) : '',
   );
+
+  /** Announces the count only after the user changed the selection, not for the initial or loaded value. */
+  private readonly changed: WritableSignal<boolean> = signal(false);
 
   public constructor() {
     super();
@@ -292,6 +295,7 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
           this.value().find((selected: MultiSelectValue): boolean => this.compareWith()(selected, value)) ?? value,
       ),
     );
+    this.changed.set(true);
   }
 
   protected handleClear(event: Event): void {
@@ -299,16 +303,19 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
     event.stopPropagation();
     if (this.disabled()) return;
     this.value.set([]);
+    this.changed.set(true);
   }
 
   protected handleToggleAll(): void {
     if (this.disabled()) return;
     this.value.set(this.allSelected() ? [] : this.enabledOptions().map((option: O): MultiSelectValue => option.value));
+    this.changed.set(true);
   }
 
   protected handleRemove(option: O): void {
     if (this.disabled()) return;
     this.value.set(this.value().filter((value: MultiSelectValue): boolean => !this.compareWith()(option.value, value)));
+    this.changed.set(true);
     this.focus();
   }
 

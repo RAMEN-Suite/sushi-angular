@@ -106,6 +106,9 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
   protected readonly localInvalid: WritableSignal<boolean> = signal(false);
   protected readonly showInvalid: Signal<boolean> = computed((): boolean => this.isInvalid() || this.localInvalid());
 
+  protected readonly announcement: Signal<string> = computed(() =>
+    this.changed() ? this.currentColorMessage()(this.value()) : '',
+  );
   protected readonly inputValue: Signal<string> = computed(() => this.draft() ?? this.value().toUpperCase());
   protected readonly controlId: Signal<string> = computed(() => this.id() ?? this.generatedId);
   protected readonly errorId: Signal<string> = computed(() => `${this.controlId()}-error`);
@@ -135,6 +138,8 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
   private readonly generatedId: string = `sui-color-picker-${nextColorPickerId++}`;
   private readonly draft: WritableSignal<string | null> = signal(null);
   private readonly customColor: WritableSignal<string> = signal('#000000');
+  /** Announces colors only after the user changed one, not for the initial or loaded value. */
+  private readonly changed: WritableSignal<boolean> = signal(false);
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Moves focus to the native color picker. */
@@ -161,6 +166,7 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
     this.localInvalid.set(false);
     this.customColor.set(input.value);
     this.value.set(input.value);
+    this.changed.set(true);
   }
 
   protected handleTextInput(event: Event): void {
@@ -173,6 +179,7 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
     this.localInvalid.set(false);
     this.customColor.set(input.value);
     this.value.set(input.value);
+    this.changed.set(true);
   }
 
   protected validateInput(): void {
@@ -192,6 +199,7 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
     this.draft.set(null);
     this.localInvalid.set(false);
     this.value.set(option.color);
+    this.changed.set(true);
   }
 
   protected isTabStop(option: ColorPickerOption, index: number): boolean {

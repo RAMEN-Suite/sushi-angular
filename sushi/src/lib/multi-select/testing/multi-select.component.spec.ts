@@ -278,8 +278,13 @@ class LocalizedMultiSelectHost {
   public readonly selectionMessage: (count: number) => string = (count: number): string => `${count} ausgewählt`;
 }
 
-it('translates the MultiSelect clear action and selection announcement', (): void => {
+it('translates the MultiSelect clear action and announces only selection changes', (): void => {
   const fixture: ComponentFixture<LocalizedMultiSelectHost> = render(LocalizedMultiSelectHost);
-  expect(query(fixture, '[aria-label="Auswahl löschen"]')).toBeTruthy();
-  expect(query(fixture, '.sr-only[aria-live="polite"]').textContent).toBe('1 ausgewählt');
+  const announcement: Element = query(fixture, '.sr-only[aria-live="polite"]');
+  expect(announcement.textContent).toBe('');
+
+  query(fixture, '[aria-label="Auswahl löschen"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  fixture.detectChanges();
+
+  expect(announcement.textContent).toBe('0 ausgewählt');
 });

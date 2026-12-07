@@ -250,5 +250,10 @@ it('translates ColorPicker labels and color announcements', (): void => {
   expect(query(fixture, 'input[type="text"]').getAttribute('aria-label')).toBe('Hex-Wert');
   expect(query(fixture, '[role="radiogroup"]').getAttribute('aria-label')).toBe('Vorgaben');
   expect(query(fixture, '[aria-label="Eigene (#123456)"]')).toBeTruthy();
-  expect(query(fixture, '[aria-live="polite"]').textContent).toBe('Aktuelle Farbe #123456');
+  expect(query(fixture, '[aria-live="polite"]').textContent).toBe('');
+
+  query(fixture, '[aria-label="#ff0000 (#ff0000)"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  fixture.detectChanges();
+
+  expect(query(fixture, '[aria-live="polite"]').textContent).toBe('Aktuelle Farbe #ff0000');
 });
