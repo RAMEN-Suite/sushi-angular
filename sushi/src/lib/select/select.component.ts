@@ -23,18 +23,22 @@ import {
 } from '@angular/core';
 import { type FormValueControl } from '@angular/forms/signals';
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
-import { Listbox, Option } from '@angular/aria/listbox';
+import { Listbox } from '@angular/aria/listbox';
 import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition } from '@angular/cdk/overlay';
-import { LucideCheck, LucideChevronDown, LucideX } from '@lucide/angular';
 import { type FormControlSeverity, type FormControlSize, FormControlState } from '../form-control';
 import {
   compareSelectionValues,
   filterSelectionOption,
-  selectionOverlayPositions,
   SELECTION_ABOVE,
   SELECTION_BELOW,
+  SELECTION_FILTER_HEIGHT,
+  SELECTION_SECTION_HEIGHT,
+  selectionListHeight,
+  selectionOverlayPositions,
 } from '../selection';
 import { Spinner } from '../spinner';
+import { SelectOptions } from './internal/select-options.component';
+import { SelectTriggerIcons } from './internal/select-trigger-icons.component';
 import {
   type SelectCompareWith,
   type SelectGroupContext,
@@ -69,12 +73,10 @@ import {
     ComboboxPopup,
     ComboboxWidget,
     Listbox,
-    Option,
     CdkConnectedOverlay,
     CdkOverlayOrigin,
-    LucideCheck,
-    LucideChevronDown,
-    LucideX,
+    SelectOptions,
+    SelectTriggerIcons,
     Spinner,
   ],
   templateUrl: './select.component.html',
@@ -199,21 +201,17 @@ export class Select<O extends SelectOption = SelectOption>
 
   protected readonly combobox: Signal<Combobox> = viewChild.required(Combobox);
   protected readonly listbox: Signal<Listbox<SelectValue> | undefined> = viewChild(Listbox);
-
   protected readonly filterInput: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild('filterInput');
 
   protected readonly expanded: WritableSignal<boolean> = signal(false);
-
+  protected readonly positions: WritableSignal<ConnectedPosition[]> = signal([SELECTION_BELOW, SELECTION_ABOVE]);
   protected readonly filterQuery: WritableSignal<string> = signal('');
-
   protected readonly visibleOptions: Signal<readonly O[]> = computed(() =>
     this.options().filter((option: O): boolean => filterSelectionOption(option, this.filterQuery())),
   );
-
   protected readonly interactivePopup: Signal<boolean> = computed(
     () => this.filter() || Boolean(this.headerTemplate()) || Boolean(this.footerTemplate()),
   );
-
   protected readonly selectedOption: Signal<O | undefined> = computed(() => {
     const value: SelectModelValue = this.value();
     return value === null ? undefined : this.options().find((option: O): boolean => this.compareWith()(option.value, value));
@@ -226,14 +224,12 @@ export class Select<O extends SelectOption = SelectOption>
     const option: O | undefined = this.selectedOption();
     return option ? { $implicit: option, option } : undefined;
   });
-  protected readonly positions: WritableSignal<ConnectedPosition[]> = signal([SELECTION_BELOW, SELECTION_ABOVE]);
 
   private readonly focusFilter: WritableSignal<boolean> = signal(false);
   private readonly centerSelected: WritableSignal<boolean> = signal(false);
 
   public constructor() {
     super();
-
     afterRenderEffect({
       write: () => {
         if (!this.expanded()) return;
@@ -333,22 +329,12 @@ export class Select<O extends SelectOption = SelectOption>
     this.handleExpanded(false);
   }
 
-  protected isSelected(option: O): boolean {
-    const value: SelectModelValue = this.value();
-    return value !== null && this.compareWith()(option.value, value);
-  }
-
-  protected itemContext(option: O, index: number): SelectItemContext<O> {
-    return { $implicit: option, option, selected: this.isSelected(option), disabled: Boolean(option.disabled), index };
-  }
-
   private preferAvailableSpace(): void {
-    // Angular Aria can complete popup content after the CDK's initial fit check.
-    const optionHeight: number = this.options().length
-      ? Math.min(this.scrollHeight(), this.options().length * this.optionHeight() + 8)
-      : 56;
     const panelHeight: number =
-      optionHeight + (this.filter() ? 60 : 0) + (this.headerTemplate() ? 52 : 0) + (this.footerTemplate() ? 52 : 0);
+      selectionListHeight(this.options().length, this.optionHeight(), this.scrollHeight()) +
+      (this.filter() ? SELECTION_FILTER_HEIGHT : 0) +
+      (this.headerTemplate() ? SELECTION_SECTION_HEIGHT : 0) +
+      (this.footerTemplate() ? SELECTION_SECTION_HEIGHT : 0);
 
     this.positions.set(selectionOverlayPositions(this.combobox().element, panelHeight));
   }

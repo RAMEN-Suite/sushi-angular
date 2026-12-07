@@ -1,15 +1,3 @@
-import { FocusMonitor, type FocusOrigin } from '@angular/cdk/a11y';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  type ConnectedOverlayPositionChange,
-  type ConnectedPosition,
-  type FlexibleConnectedPositionStrategy,
-  Overlay,
-  type OverlayConfig,
-  OverlayPositionBuilder,
-  type OverlayRef,
-} from '@angular/cdk/overlay';
-import { ComponentPortal } from '@angular/cdk/portal';
 import {
   booleanAttribute,
   computed,
@@ -26,36 +14,26 @@ import {
   type InputSignalWithTransform,
   numberAttribute,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FocusMonitor, type FocusOrigin } from '@angular/cdk/a11y';
+import {
+  type ConnectedOverlayPositionChange,
+  type ConnectedPosition,
+  type FlexibleConnectedPositionStrategy,
+  Overlay,
+  type OverlayConfig,
+  OverlayPositionBuilder,
+  type OverlayRef,
+} from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
+import { placementPosition, resolvePlacement } from '../internal/overlay-placement';
 import { OVERLAY_TRIGGER_OPEN } from '../internal/overlay-trigger-state';
 import { TooltipSurface } from './internal/tooltip-surface.component';
 import { type TooltipPlacement } from './tooltip.interfaces';
 
 let nextTooltipId: number = 0;
 
-const POSITIONS: Record<TooltipPlacement, ConnectedPosition> = {
-  top: { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -1 },
-  right: { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: 1 },
-  bottom: { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 1 },
-  left: { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -1 },
-};
-
 const PLACEMENTS: readonly TooltipPlacement[] = ['top', 'right', 'bottom', 'left'];
-
-function resolvePlacement(position: ConnectedPosition): TooltipPlacement {
-  if (position.overlayY === 'bottom') return 'top';
-  if (position.overlayY === 'top') return 'bottom';
-  if (position.overlayX === 'start') return 'right';
-  return 'left';
-}
-
-function createPosition(placement: TooltipPlacement, offset: number): ConnectedPosition {
-  const position: ConnectedPosition = POSITIONS[placement];
-  return {
-    ...position,
-    offsetX: position.offsetX ? Math.sign(position.offsetX) * offset : undefined,
-    offsetY: position.offsetY ? Math.sign(position.offsetY) * offset : undefined,
-  };
-}
 
 /** Adds accessible hover and focus help to an element. */
 @Directive({
@@ -255,8 +233,8 @@ export class Tooltip {
     this.configuredPlacement = this.placement();
     this.configuredOffset = this.offset();
     this.resolvedPlacement = this.placement();
-    const positions: ConnectedPosition[] = [this.placement(), ...PLACEMENTS.filter((item) => item !== this.placement())].flatMap(
-      (placement: TooltipPlacement): ConnectedPosition[] => [createPosition(placement, this.offset())],
+    const positions: ConnectedPosition[] = [this.placement(), ...PLACEMENTS.filter((item) => item !== this.placement())].map(
+      (placement: TooltipPlacement): ConnectedPosition => placementPosition(placement, this.offset()),
     );
     const strategy: FlexibleConnectedPositionStrategy = this.positionBuilder
       .flexibleConnectedTo(this.element)

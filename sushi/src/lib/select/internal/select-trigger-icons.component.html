@@ -1,0 +1,33 @@
+@if (loading()) {
+  <span class="inline-flex size-6 shrink-0 items-center justify-center">
+    @if (loadingIconTemplate(); as template) {
+      <ng-container [ngTemplateOutlet]="template" />
+    } @else {
+      <span suiSpinner size="sm"></span>
+    }
+  </span>
+} @else if (clearable()) {
+  <span
+    class="sui-selection-clear inline-flex size-4 shrink-0 cursor-pointer items-center justify-center"
+    role="button"
+    tabindex="0"
+    [attr.aria-label]="clearLabel()"
+    (click)="clear.emit($event)"
+    (keydown.enter)="clear.emit($event)"
+    (keydown.space)="clear.emit($event)"
+  >
+    @if (clearIconTemplate(); as template) {
+      <ng-container [ngTemplateOutlet]="template" />
+    } @else {
+      <svg lucideX class="size-4" aria-hidden="true"></svg>
+    }
+  </span>
+}
+
+<span class="pointer-events-none inline-flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
+  @if (dropdownIconTemplate(); as template) {
+    <ng-container [ngTemplateOutlet]="template" />
+  } @else {
+    <svg lucideChevronDown class="size-4" aria-hidden="true"></svg>
+  }
+</span>

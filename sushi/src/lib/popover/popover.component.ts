@@ -1,11 +1,3 @@
-import { FocusMonitor } from '@angular/cdk/a11y';
-import {
-  CdkConnectedOverlay,
-  type ConnectedOverlayPositionChange,
-  type ConnectedPosition,
-  type FlexibleConnectedPositionStrategyOrigin,
-} from '@angular/cdk/overlay';
-import { LucideX } from '@lucide/angular';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -24,37 +16,19 @@ import {
   viewChild,
   type WritableSignal,
 } from '@angular/core';
+import { FocusMonitor } from '@angular/cdk/a11y';
+import {
+  CdkConnectedOverlay,
+  type ConnectedOverlayPositionChange,
+  type ConnectedPosition,
+  type FlexibleConnectedPositionStrategyOrigin,
+} from '@angular/cdk/overlay';
+import { LucideX } from '@lucide/angular';
 import { Button } from '../button';
+import { OPPOSITE_PLACEMENT, placementPosition, resolvePlacement } from '../internal/overlay-placement';
 import { type PopoverPlacement } from './popover.interfaces';
 
 let nextPopoverId: number = 0;
-
-const BASE_POSITIONS: Record<PopoverPlacement, ConnectedPosition[]> = {
-  bottom: [
-    { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 1 },
-    { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -1 },
-  ],
-  top: [
-    { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -1 },
-    { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 1 },
-  ],
-  right: [
-    { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: 1 },
-    { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -1 },
-  ],
-  left: [
-    { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -1 },
-    { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: 1 },
-  ],
-};
-
-function createPositions(placement: PopoverPlacement, offset: number): ConnectedPosition[] {
-  return BASE_POSITIONS[placement].map((position: ConnectedPosition): ConnectedPosition => ({
-    ...position,
-    offsetX: position.offsetX ? Math.sign(position.offsetX) * offset : undefined,
-    offsetY: position.offsetY ? Math.sign(position.offsetY) * offset : undefined,
-  }));
-}
 
 /** Displays projected supporting content beside a trigger without blocking the page. */
 @Component({
@@ -140,7 +114,11 @@ export class Popover {
   public readonly popoverId: string = `sui-popover-${++nextPopoverId}`;
 
   protected readonly origin: WritableSignal<FlexibleConnectedPositionStrategyOrigin | undefined> = signal(undefined);
-  protected readonly positions: Signal<ConnectedPosition[]> = computed(() => createPositions(this.placement(), this.offset()));
+  protected readonly positions: Signal<ConnectedPosition[]> = computed(() =>
+    [this.placement(), OPPOSITE_PLACEMENT[this.placement()]].map((placement: PopoverPlacement): ConnectedPosition =>
+      placementPosition(placement, this.offset()),
+    ),
+  );
   protected readonly resolvedPlacement: WritableSignal<PopoverPlacement> = signal<PopoverPlacement>('bottom');
   protected readonly arrowX: WritableSignal<string> = signal<string>('50%');
   protected readonly arrowY: WritableSignal<string> = signal<string>('50%');
@@ -179,11 +157,7 @@ export class Popover {
   }
 
   protected handlePositionChange(event: ConnectedOverlayPositionChange): void {
-    const position: ConnectedPosition = event.connectionPair;
-    if (position.overlayY === 'top') this.resolvedPlacement.set('bottom');
-    else if (position.overlayY === 'bottom') this.resolvedPlacement.set('top');
-    else if (position.overlayX === 'start') this.resolvedPlacement.set('right');
-    else this.resolvedPlacement.set('left');
+    this.resolvedPlacement.set(resolvePlacement(event.connectionPair));
 
     queueMicrotask((): void => this.updateArrowPosition());
   }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { selectionOverlayPositions, SELECTION_ABOVE, SELECTION_BELOW } from '../selection-overlay';
+import { selectionListHeight, selectionOverlayPositions, SELECTION_ABOVE, SELECTION_BELOW } from '../selection-overlay';
 
 function originAt(top: number, bottom: number): HTMLElement {
   const origin: HTMLElement = document.createElement('button');
@@ -30,5 +30,13 @@ describe('selection overlay positions', (): void => {
 
     expect(selectionOverlayPositions(originAt(400, 440), 240)).toEqual([SELECTION_BELOW, SELECTION_ABOVE]);
     expect(selectionOverlayPositions(originAt(600, 640), 240)).toEqual([SELECTION_ABOVE, SELECTION_BELOW]);
+  });
+});
+
+describe('selection list height', (): void => {
+  it('grows with the options up to the scroll height and keeps room for the empty message', (): void => {
+    expect(selectionListHeight(2, 44, 240)).toBe(96);
+    expect(selectionListHeight(20, 44, 240)).toBe(240);
+    expect(selectionListHeight(0, 44, 240)).toBe(56);
   });
 });

@@ -22,12 +22,20 @@ import {
 } from '@angular/core';
 import { type FormValueControl } from '@angular/forms/signals';
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
-import { Listbox, Option } from '@angular/aria/listbox';
+import { Listbox } from '@angular/aria/listbox';
 import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition } from '@angular/cdk/overlay';
-import { LucideCheck, LucideChevronDown, LucideX } from '@lucide/angular';
 import { Checkbox } from '../checkbox';
 import { type FormControlSeverity, type FormControlSize, FormControlState } from '../form-control';
-import { compareSelectionValues, selectionOverlayPositions, SELECTION_BELOW, SELECTION_ABOVE } from '../selection';
+import { SelectOptions } from '../select/internal/select-options.component';
+import { SelectTriggerIcons } from '../select/internal/select-trigger-icons.component';
+import {
+  compareSelectionValues,
+  SELECTION_ABOVE,
+  SELECTION_BELOW,
+  SELECTION_SECTION_HEIGHT,
+  selectionListHeight,
+  selectionOverlayPositions,
+} from '../selection';
 import { Spinner } from '../spinner';
 import {
   type MultiSelectCompareWith,
@@ -64,13 +72,11 @@ import {
     ComboboxPopup,
     ComboboxWidget,
     Listbox,
-    Option,
     CdkConnectedOverlay,
     CdkOverlayOrigin,
-    LucideCheck,
-    LucideChevronDown,
-    LucideX,
     Checkbox,
+    SelectOptions,
+    SelectTriggerIcons,
     Spinner,
   ],
   templateUrl: './multi-select.component.html',
@@ -306,20 +312,15 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
     this.focus();
   }
 
-  protected isSelected(option: O): boolean {
-    return this.value().some((value: MultiSelectValue): boolean => this.compareWith()(option.value, value));
-  }
-
-  protected itemContext(option: O, index: number): MultiSelectItemContext<O> {
-    return { $implicit: option, option, selected: this.isSelected(option), disabled: Boolean(option.disabled), index };
-  }
-
   private preferAvailableSpace(): void {
-    const optionHeight: number = this.options().length
-      ? Math.min(this.scrollHeight(), this.options().length * this.optionHeight() + 8)
-      : 56;
     const panelHeight: number =
-      optionHeight + (this.headerTemplate() || this.showSelectAll() ? 52 : 0) + (this.footerTemplate() ? 52 : 0);
+      selectionListHeight(this.options().length, this.optionHeight(), this.scrollHeight()) +
+      (this.headerTemplate() || this.showSelectAll() ? SELECTION_SECTION_HEIGHT : 0) +
+      (this.footerTemplate() ? SELECTION_SECTION_HEIGHT : 0);
     this.positions.set(selectionOverlayPositions(this.combobox().element, panelHeight));
+  }
+
+  private isSelected(option: O): boolean {
+    return this.value().some((value: MultiSelectValue): boolean => this.compareWith()(option.value, value));
   }
 }
