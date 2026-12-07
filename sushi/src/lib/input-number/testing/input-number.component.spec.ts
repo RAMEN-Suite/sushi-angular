@@ -1,5 +1,5 @@
-import { Component, signal, type Signal, viewChild, type WritableSignal } from '@angular/core';
-import { type ComponentFixture } from '@angular/core/testing';
+import { Component, LOCALE_ID, signal, type Signal, viewChild, type WritableSignal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { press, query, queryAll, render, requireItem } from '../../../../testing/test-utils';
 import { InputNumber } from '../input-number.component';
@@ -254,4 +254,29 @@ describe('InputNumber validation state', (): void => {
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(query(fixture, '.input').classList).toContain('input-error');
   });
+});
+
+@Component({
+  imports: [InputNumber],
+  template: `<sui-input-number ariaLabel="Menge" [value]="1234.5" />`,
+})
+class LocaleDefaultHost {}
+
+it('formats with the application locale when no locale is set', (): void => {
+  TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'de-DE' }] });
+  const fixture: ComponentFixture<LocaleDefaultHost> = render(LocaleDefaultHost);
+
+  expect(query(fixture, 'input').value).toBe(new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 }).format(1234.5));
+});
+
+@Component({
+  imports: [InputNumber],
+  template: `<sui-input-number ariaLabel="Rate" locale="en-US" [minFractionDigits]="4" [value]="1.5" />`,
+})
+class FractionDigitsHost {}
+
+it('keeps formatting when the minimum fraction digits exceed the maximum', (): void => {
+  const fixture: ComponentFixture<FractionDigitsHost> = render(FractionDigitsHost);
+
+  expect(query(fixture, 'input').value).toBe('1.5000');
 });

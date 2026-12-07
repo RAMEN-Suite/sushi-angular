@@ -6,7 +6,9 @@ import {
   computed,
   contentChild,
   type ElementRef,
+  inject,
   input,
+  LOCALE_ID,
   type InputSignal,
   type InputSignalWithTransform,
   model,
@@ -24,6 +26,7 @@ import { type FormValueControl } from '@angular/forms/signals';
 import { LucideChevronDown, LucideChevronUp } from '@lucide/angular';
 import { Button } from '../button';
 import { FormControlState, type FormControlSize } from '../form-control';
+import { nonNegativeInteger } from '../number.transforms';
 import { Join, JoinItem } from '../join';
 import { type InputNumberButtonsContext } from './input-number.interfaces';
 import { InputNumberButtonsTemplate } from './input-number.templates';
@@ -45,8 +48,8 @@ export class InputNumber extends FormControlState implements FormValueControl<nu
   /** Placeholder shown when no value is present. */
   public readonly placeholder: InputSignal<string> = input<string>('');
 
-  /** Locale used to format the resting value. */
-  public readonly locale: InputSignal<string> = input<string>('en');
+  /** Locale used to format and parse the value. Defaults to the application's `LOCALE_ID`. */
+  public readonly locale: InputSignal<string> = input<string>(inject(LOCALE_ID));
   /** Optional ISO 4217 currency code used for currency formatting. */
   public readonly currency: InputSignal<string | null> = input<string | null>(null);
 
@@ -65,9 +68,9 @@ export class InputNumber extends FormControlState implements FormValueControl<nu
   });
 
   /** Minimum number of displayed fraction digits. */
-  public readonly minFractionDigits: InputSignalWithTransform<number, unknown> = input(0, { transform: numberAttribute });
+  public readonly minFractionDigits: InputSignalWithTransform<number, unknown> = input(0, { transform: nonNegativeInteger });
   /** Maximum number of displayed fraction digits. */
-  public readonly maxFractionDigits: InputSignalWithTransform<number, unknown> = input(3, { transform: numberAttribute });
+  public readonly maxFractionDigits: InputSignalWithTransform<number, unknown> = input(3, { transform: nonNegativeInteger });
   /** Amount added or subtracted by the step controls and arrow keys. */
   public readonly step: InputSignalWithTransform<number, unknown> = input(1, { transform: numberAttribute });
 
@@ -107,7 +110,7 @@ export class InputNumber extends FormControlState implements FormValueControl<nu
         style: this.currency() ? 'currency' : 'decimal',
         currency: this.currency() ?? undefined,
         minimumFractionDigits: this.minFractionDigits(),
-        maximumFractionDigits: this.maxFractionDigits(),
+        maximumFractionDigits: Math.max(this.minFractionDigits(), this.maxFractionDigits()),
       }),
   );
   protected readonly displayValue: Signal<string> = computed((): string => {
