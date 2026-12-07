@@ -2,6 +2,45 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.0](https://github.com/RAMEN-Suite/sushi-angular/compare/v0.2.2...v0.3.0) (2026-12-07)
+
+### ⚠ BREAKING CHANGES
+
+* **sushi:** add SUSHI_TEXTS token for application-wide component texts
+* **sushi:** remove the no-op default button shape
+* **sushi:** replace pagination and order list label objects with inputs
+
+### Features
+
+* **sushi:** add accordion heading level ([ca10791](https://github.com/RAMEN-Suite/sushi-angular/commit/ca107911a9ae231f27aec921515f55928ca54723))
+* **sushi:** add label inputs for hardcoded component text ([0e81ff2](https://github.com/RAMEN-Suite/sushi-angular/commit/0e81ff2a5f8d6508665be7e8d2b347ded7bf9a18))
+* **sushi:** add listbox compareWith ([f287af8](https://github.com/RAMEN-Suite/sushi-angular/commit/f287af864d14e5990c10345762838cd5aab1edd1))
+* **sushi:** add SUSHI_TEXTS token for application-wide component texts ([5b91a78](https://github.com/RAMEN-Suite/sushi-angular/commit/5b91a787c8ba3702629d74d6e6d467ae184be29e))
+* **sushi:** add translatable lightbox and chip remove labels ([bd85f66](https://github.com/RAMEN-Suite/sushi-angular/commit/bd85f668362c53f17a2f06f4a58da7dbaef5b3f2))
+* **sushi:** align listbox filter label and group context with select ([1e824c8](https://github.com/RAMEN-Suite/sushi-angular/commit/1e824c82c6433fd74db473847d1f21194107775a))
+* **sushi:** remove the no-op default button shape ([42ed956](https://github.com/RAMEN-Suite/sushi-angular/commit/42ed95658b78b0cd738ec35d7c615e89fab1608e))
+* **sushi:** replace pagination and order list label objects with inputs ([5441b00](https://github.com/RAMEN-Suite/sushi-angular/commit/5441b003df89093f16033238c319e3bdce17c296))
+
+### Bug Fixes
+
+* **sushi:** announce color and selection changes only after user input ([0e09c6c](https://github.com/RAMEN-Suite/sushi-angular/commit/0e09c6cff8de024ef1867c5ba0f38f9bc35b6cd5))
+* **sushi:** defer input number clamping to blur ([bf0144f](https://github.com/RAMEN-Suite/sushi-angular/commit/bf0144f32d8074d533f2a9a2bc3c549c173d87ff))
+* **sushi:** format input numbers with the app locale and valid fraction digits ([e31be35](https://github.com/RAMEN-Suite/sushi-angular/commit/e31be356fa7ec9fb512c0498f402e37e9a3a4f33))
+* **sushi:** hide tooltips on open drawer triggers ([45dc63f](https://github.com/RAMEN-Suite/sushi-angular/commit/45dc63f78d05b9ddca5618b8c778845a61d846df))
+* **sushi:** let unremovable chips pass keys through ([93a33aa](https://github.com/RAMEN-Suite/sushi-angular/commit/93a33aabe0bef035568ac62839c24ba1022a3c26))
+* **sushi:** restore drawer focus through focus monitor ([1b3e96b](https://github.com/RAMEN-Suite/sushi-angular/commit/1b3e96bb7f6642b7e0afd921117eaa5406ccdbda))
+* **sushi:** show invalid state only after touch ([153e305](https://github.com/RAMEN-Suite/sushi-angular/commit/153e3050b3418ee942740937ec2cf4bd9d067602))
+
+### Refactoring
+
+* **sushi:** share menu settings through an internal context ([292daa6](https://github.com/RAMEN-Suite/sushi-angular/commit/292daa62f1d233447545c57f798cad6a2ffdf748))
+* **sushi:** share select internals and overlay placement ([3b95f66](https://github.com/RAMEN-Suite/sushi-angular/commit/3b95f665bc10a263e40c73b653d3172aea9db933))
+* **sushi:** tidy imports, queries and small inconsistencies ([267cde9](https://github.com/RAMEN-Suite/sushi-angular/commit/267cde91294f2117c7b866930e6d0bc840203340))
+
+### Documentation
+
+* **sushi:** document component text conventions ([e9262ad](https://github.com/RAMEN-Suite/sushi-angular/commit/e9262adf3baddcfaa3fa8bcb55238873aa581862))
+
 ## [0.2.2](https://github.com/RAMEN-Suite/sushi-angular/compare/v0.2.1...v0.2.2) (2026-11-23)
 
 ### Bug Fixes
