@@ -18,6 +18,7 @@ import {
   type MenuSeverity,
   type MenuSize,
 } from '../menu.interfaces';
+import { MENU_CONTEXT, type MenuContext } from './menu-context';
 import { MenuLevel } from './menu-level.component';
 
 /** @internal */
@@ -25,9 +26,10 @@ import { MenuLevel } from './menu-level.component';
   selector: 'sui-menu-surface',
   imports: [MenuLevel, NgTemplateOutlet],
   templateUrl: './menu-surface.component.html',
+  providers: [{ provide: MENU_CONTEXT, useExisting: MenuSurface }],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MenuSurface<I extends MenuItem = MenuItem> {
+export class MenuSurface<I extends MenuItem = MenuItem> implements MenuContext {
   public readonly items: InputSignal<readonly MenuEntry<I>[]> = input.required<readonly MenuEntry<I>[]>();
   public readonly id: InputSignal<string> = input.required<string>();
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
@@ -56,5 +58,9 @@ export class MenuSurface<I extends MenuItem = MenuItem> {
 
   public focus(): void {
     this.level().focus();
+  }
+
+  public select(value: I['value']): void {
+    this.itemSelected.emit(value);
   }
 }

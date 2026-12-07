@@ -1,17 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { MenuItem as AriaMenuItem } from '@angular/aria/menu';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  forwardRef,
-  input,
-  type InputSignal,
-  output,
-  type OutputEmitterRef,
-  type TemplateRef,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, inject, input, type InputSignal } from '@angular/core';
 import { LucideChevronRight } from '@lucide/angular';
-import { type MenuGroupContext, type MenuItem, type MenuItemContext, type MenuSeverity, type MenuSize } from '../menu.interfaces';
+import { type MenuItem, type MenuItemContext } from '../menu.interfaces';
+import { MENU_CONTEXT, type MenuContext } from './menu-context';
 import { MenuLevel } from './menu-level.component';
 
 let nextMenuActionId: number = 0;
@@ -27,24 +19,12 @@ let nextMenuActionId: number = 0;
 export class MenuAction<I extends MenuItem = MenuItem> {
   public readonly item: InputSignal<I> = input.required<I>();
   public readonly menuId: InputSignal<string> = input.required<string>();
-  public readonly disabled: InputSignal<boolean> = input<boolean>(false);
-  public readonly severity: InputSignal<MenuSeverity> = input<MenuSeverity>('primary');
-  public readonly size: InputSignal<MenuSize> = input<MenuSize>('md');
-  public readonly wrap: InputSignal<boolean> = input<boolean>(true);
-  public readonly typeaheadDelay: InputSignal<number> = input<number>(500);
-  public readonly itemTemplate: InputSignal<TemplateRef<MenuItemContext<I>> | undefined> = input<
-    TemplateRef<MenuItemContext<I>> | undefined
-  >();
-  public readonly groupTemplate: InputSignal<TemplateRef<MenuGroupContext<I>> | undefined> = input<
-    TemplateRef<MenuGroupContext<I>> | undefined
-  >();
-
-  public readonly itemSelected: OutputEmitterRef<I['value']> = output<I['value']>();
+  protected readonly menu: MenuContext = inject(MENU_CONTEXT);
 
   private readonly actionId: number = ++nextMenuActionId;
 
   protected handleSubmenu(event: Event, item: AriaMenuItem<I['value']>): void {
-    if (this.disabled() || this.item().disabled) {
+    if (this.menu.disabled() || this.item().disabled) {
       event.preventDefault();
       return;
     }
@@ -53,7 +33,7 @@ export class MenuAction<I extends MenuItem = MenuItem> {
   }
 
   protected handleAction(event: Event): void {
-    if (!this.disabled() && !this.item().disabled) return;
+    if (!this.menu.disabled() && !this.item().disabled) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }

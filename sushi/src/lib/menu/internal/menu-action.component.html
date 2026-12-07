@@ -1,20 +1,7 @@
-<li role="presentation" class="relative" [class.cursor-not-allowed]="item().disabled || disabled()">
+<li role="presentation" class="relative" [class.cursor-not-allowed]="item().disabled || menu.disabled()">
   @let items = item().items ?? [];
   @if (items.length) {
-    <sui-menu-level
-      #submenu
-      [items]="items"
-      [id]="submenuId()"
-      [disabled]="disabled()"
-      [nested]="true"
-      [severity]="severity()"
-      [size]="size()"
-      [wrap]="wrap()"
-      [typeaheadDelay]="typeaheadDelay()"
-      [itemTemplate]="itemTemplate()"
-      [groupTemplate]="groupTemplate()"
-      (itemSelected)="itemSelected.emit($event)"
-    />
+    <sui-menu-level #submenu [items]="items" [id]="submenuId()" [nested]="true" />
     <button
       #ariaItem="ngMenuItem"
       ngMenuItem
@@ -25,13 +12,13 @@
       [class.sui-internal-disabled-opacity]="item().disabled"
       [value]="item().value"
       [submenu]="submenu.ariaMenu()"
-      [disabled]="item().disabled || disabled()"
+      [disabled]="item().disabled || menu.disabled()"
       [searchTerm]="item().label"
       [attr.aria-current]="item().active ? 'true' : null"
       (click)="handleSubmenu($event, ariaItem)"
       (keydown.arrowRight)="handleSubmenu($event, ariaItem)"
     >
-      @if (itemTemplate(); as template) {
+      @if (menu.itemTemplate(); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="itemContext(ariaItem.active() || !!item().active)" />
       } @else {
         <span class="min-w-0 grow truncate">{{ item().label }}</span>
@@ -48,12 +35,12 @@
       [class.menu-active]="item().active"
       [class.sui-internal-disabled-opacity]="item().disabled"
       [value]="item().value"
-      [disabled]="item().disabled || disabled()"
+      [disabled]="item().disabled || menu.disabled()"
       [searchTerm]="item().label"
       [attr.aria-current]="item().active ? 'true' : null"
       (click)="handleAction($event)"
     >
-      @if (itemTemplate(); as template) {
+      @if (menu.itemTemplate(); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="itemContext(ariaItem.active() || !!item().active)" />
       } @else {
         <span class="min-w-0 grow truncate">{{ item().label }}</span>
