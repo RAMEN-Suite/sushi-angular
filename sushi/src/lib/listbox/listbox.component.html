@@ -22,8 +22,8 @@
               type="search"
               class="text-base"
               [value]="query()"
-              [placeholder]="filterPlaceholder()"
-              [attr.aria-label]="filterLabel()"
+              [placeholder]="text().filterPlaceholder"
+              [attr.aria-label]="text().filterLabel"
               [readonly]="disabled() || readOnly()"
               [attr.aria-disabled]="disabled() || null"
               (input)="handleFilter($event)"
@@ -41,7 +41,7 @@
           [disabled]="disabled() || readOnly()"
           (click)="handleSelectAll()"
         >
-          {{ allSelected() ? clearAllLabel() : selectAllLabel() }}
+          {{ allSelected() ? text().clearAllLabel : text().selectAllLabel }}
         </button>
       }
     </div>
@@ -124,7 +124,7 @@
         } @else if (emptyTemplate(); as template) {
           <ng-container [ngTemplateOutlet]="template" />
         } @else {
-          {{ query() ? emptyFilterMessage() : emptyMessage() }}
+          {{ query() ? text().emptyFilterMessage : text().emptyMessage }}
         }
       </div>
     }
@@ -135,7 +135,7 @@
         role="status"
         aria-live="polite"
       >
-        <span suiSpinner size="sm"></span>{{ loadingMessage() }}
+        <span suiSpinner size="sm"></span>{{ text().loadingMessage }}
       </div>
     }
   </div>

@@ -17,6 +17,8 @@ import {
 } from '@angular/core';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { Button } from '../button';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { type GalleryFit, type GalleryImage } from './gallery.interfaces';
 
 /** Browses an image collection with a large stage and accessible thumbnail navigation. */
@@ -27,7 +29,7 @@ import { type GalleryFit, type GalleryImage } from './gallery.interfaces';
     <figure
       class="sui-gallery"
       role="region"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="text().ariaLabel"
       [attr.data-fit]="fit()"
       (keydown.arrowLeft)="previous()"
       (keydown.arrowRight)="next()"
@@ -51,7 +53,7 @@ import { type GalleryFit, type GalleryImage } from './gallery.interfaces';
               severity="neutral"
               variant="outlined"
               shape="circle"
-              [attr.aria-label]="previousLabel()"
+              [attr.aria-label]="text().previousLabel"
               (click)="previous()"
             >
               <svg lucideChevronLeft aria-hidden="true"></svg>
@@ -63,7 +65,7 @@ import { type GalleryFit, type GalleryImage } from './gallery.interfaces';
               severity="neutral"
               variant="outlined"
               shape="circle"
-              [attr.aria-label]="nextLabel()"
+              [attr.aria-label]="text().nextLabel"
               (click)="next()"
             >
               <svg lucideChevronRight aria-hidden="true"></svg>
@@ -76,12 +78,12 @@ import { type GalleryFit, type GalleryImage } from './gallery.interfaces';
             }
           </div>
         } @else {
-          <div class="sui-gallery__empty">{{ emptyLabel() }}</div>
+          <div class="sui-gallery__empty">{{ text().emptyLabel }}</div>
         }
       </div>
 
       @if (showThumbnails() && images().length > 1) {
-        <div class="sui-gallery__thumbnails" role="group" [attr.aria-label]="thumbnailLabel()">
+        <div class="sui-gallery__thumbnails" role="group" [attr.aria-label]="text().thumbnailLabel">
           @for (image of images(); track image.value; let index = $index) {
             <button
               #thumbnail
@@ -123,15 +125,23 @@ export class Gallery<I extends GalleryImage = GalleryImage> {
   /** Emits the current image when its large preview is activated. */
   public readonly imageActivated: OutputEmitterRef<I> = output<I>();
   /** Accessible name for the Gallery region. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Image gallery');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the thumbnail list. */
-  public readonly thumbnailLabel: InputSignal<string> = input<string>('Choose image');
+  public readonly thumbnailLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the previous action. */
-  public readonly previousLabel: InputSignal<string> = input<string>('Previous image');
+  public readonly previousLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the next action. */
-  public readonly nextLabel: InputSignal<string> = input<string>('Next image');
+  public readonly nextLabel: InputSignal<string | undefined> = input<string>();
   /** Text displayed when no images are available. */
-  public readonly emptyLabel: InputSignal<string> = input<string>('No images available');
+  public readonly emptyLabel: InputSignal<string | undefined> = input<string>();
+
+  protected readonly text: Signal<SushiTexts['gallery']> = resolveTexts('gallery', {
+    ariaLabel: this.ariaLabel,
+    thumbnailLabel: this.thumbnailLabel,
+    previousLabel: this.previousLabel,
+    nextLabel: this.nextLabel,
+    emptyLabel: this.emptyLabel,
+  });
   protected readonly selectedIndex: Signal<number> = computed((): number => this.clamp(this.activeIndex()));
   protected readonly selected: Signal<I | undefined> = computed((): I | undefined => this.images()[this.selectedIndex()]);
 

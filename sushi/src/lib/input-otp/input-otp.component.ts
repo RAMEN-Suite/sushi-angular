@@ -17,6 +17,8 @@ import {
 import { type FormValueControl } from '@angular/forms/signals';
 import { FormControlState, type FormControlSize } from '../form-control';
 import { positiveInteger } from '../number.transforms';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 
 /** Edits a fixed-length one-time code through one accessible native input. */
 @Component({
@@ -37,7 +39,7 @@ export class InputOtp extends FormControlState implements FormValueControl<strin
   /** ID forwarded to the native input for label association. */
   public readonly id: InputSignal<string | null> = input<string | null>(null);
   /** Accessible name for the native input. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('One-time password');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** IDs of elements that label the native input. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** IDs of elements that describe the native input. */
@@ -57,6 +59,8 @@ export class InputOtp extends FormControlState implements FormValueControl<strin
   public readonly touch: OutputEmitterRef<void> = output();
 
   private readonly inputElement: Signal<ElementRef<HTMLInputElement>> = viewChild.required('inputElement');
+
+  protected readonly text: Signal<SushiTexts['inputOtp']> = resolveTexts('inputOtp', { ariaLabel: this.ariaLabel });
 
   protected readonly indices: Signal<readonly number[]> = computed(() =>
     Array.from({ length: this.length() }, (_value: unknown, index: number): number => index),

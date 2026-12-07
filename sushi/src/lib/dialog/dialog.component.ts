@@ -23,6 +23,8 @@ import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { LucideX } from '@lucide/angular';
 import { type Subscription } from 'rxjs';
 import { type DialogCloseEvent, type DialogCloseReason, type DialogMotion, type DialogPosition } from './dialog.interfaces';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 
 let nextDialogId: number = 0;
 
@@ -58,7 +60,12 @@ let nextDialogId: number = 0;
       <ng-content />
       <ng-content select="[suiDialogFooter]" />
       <div class="sui-dialog-header__actions">
-        <button type="button" class="sui-dialog-header__action" [attr.aria-label]="closeLabel()" (click)="close('', 'close')">
+        <button
+          type="button"
+          class="sui-dialog-header__action"
+          [attr.aria-label]="text().closeLabel"
+          (click)="close('', 'close')"
+        >
           <svg lucideX aria-hidden="true"></svg>
         </button>
       </div>
@@ -84,7 +91,7 @@ export class Dialog {
   /** ID of the element that describes the Dialog. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible label of the built-in close button. Bind translated text to localise it. */
-  public readonly closeLabel: InputSignal<string> = input<string>('Close');
+  public readonly closeLabel: InputSignal<string | undefined> = input<string>();
   /** Enables dragging from the Dialog header. */
   public readonly draggable: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Keeps the Dialog inside the viewport after dragging and viewport changes. Disable only when off-screen placement is intentional. */
@@ -97,6 +104,8 @@ export class Dialog {
   public readonly closed: OutputEmitterRef<DialogCloseEvent> = output<DialogCloseEvent>();
 
   private readonly drag: Signal<CdkDrag> = viewChild.required(CdkDrag);
+
+  protected readonly text: Signal<SushiTexts['dialog']> = resolveTexts('dialog', { closeLabel: this.closeLabel });
   private readonly element: Signal<ElementRef<HTMLDialogElement>> =
     viewChild.required<ElementRef<HTMLDialogElement>>('nativeDialog');
 

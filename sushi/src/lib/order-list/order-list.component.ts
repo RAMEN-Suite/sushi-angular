@@ -27,6 +27,8 @@ import { type FormValueControl } from '@angular/forms/signals';
 import { LucideGripVertical } from '@lucide/angular';
 import { FormControlState } from '../form-control';
 import { Menu, type MenuItem, MenuTrigger } from '../menu';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type OrderListItemContext,
   type OrderListOption,
@@ -81,30 +83,22 @@ export class OrderList<I extends OrderListOption = OrderListOption>
   /** IDs of additional descriptions of the list. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
   /** Formats the accessible name of an item's combined drag handle and movement menu. */
-  public readonly reorderLabel: InputSignal<(item: I) => string> = input<(item: I) => string>(
-    (item: I): string => `Reorder ${item.label}`,
-  );
+  public readonly reorderLabel: InputSignal<((item: I) => string) | undefined> = input<(item: I) => string>();
   /** Label for the action that moves an item one position earlier. */
-  public readonly moveUpLabel: InputSignal<string> = input<string>('Move up');
+  public readonly moveUpLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the action that moves an item one position later. */
-  public readonly moveDownLabel: InputSignal<string> = input<string>('Move down');
+  public readonly moveDownLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the action that moves an item to the beginning. */
-  public readonly moveToTopLabel: InputSignal<string> = input<string>('Move to top');
+  public readonly moveToTopLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the action that moves an item to the end. */
-  public readonly moveToBottomLabel: InputSignal<string> = input<string>('Move to bottom');
+  public readonly moveToBottomLabel: InputSignal<string | undefined> = input<string>();
   /** Message shown when the collection is empty. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No items available');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Instructions associated with each handle. */
-  public readonly instructionsMessage: InputSignal<string> = input<string>(
-    'Click the handle for move actions. Alt (Option on Mac) + Up/Down moves one position; add Shift to move to the start/end.',
-  );
+  public readonly instructionsMessage: InputSignal<string | undefined> = input<string>();
   /** Formats the live announcement after a move. */
-  public readonly movedMessage: InputSignal<(event: OrderListReorderEvent<I>, count: number) => string> = input<
-    (event: OrderListReorderEvent<I>, count: number) => string
-  >(
-    (event: OrderListReorderEvent<I>, count: number): string =>
-      `Moved ${event.item.label} to position ${event.currentIndex + 1} of ${count}`,
-  );
+  public readonly movedMessage: InputSignal<((event: OrderListReorderEvent<I>, count: number) => string) | undefined> =
+    input<(event: OrderListReorderEvent<I>, count: number) => string>();
   /** Emits after an actual move, with indexes in the complete collection. */
   public readonly reordered: OutputEmitterRef<OrderListReorderEvent<I>> = output();
   /** Emits when movement completes or focus leaves the collection. */
@@ -117,6 +111,17 @@ export class OrderList<I extends OrderListOption = OrderListOption>
   private readonly list: Signal<ElementRef<HTMLOListElement>> = viewChild.required('list');
   private readonly handles: Signal<readonly ElementRef<HTMLButtonElement>[]> = viewChildren('handle', { read: ElementRef });
   private readonly menus: Signal<readonly Menu[]> = viewChildren(Menu);
+
+  protected readonly text: Signal<SushiTexts['orderList']> = resolveTexts('orderList', {
+    moveUpLabel: this.moveUpLabel,
+    moveDownLabel: this.moveDownLabel,
+    moveToTopLabel: this.moveToTopLabel,
+    moveToBottomLabel: this.moveToBottomLabel,
+    emptyMessage: this.emptyMessage,
+    instructionsMessage: this.instructionsMessage,
+    reorderLabel: this.reorderLabel,
+    movedMessage: this.movedMessage,
+  });
 
   protected readonly announcement: WritableSignal<string> = signal('');
   protected readonly instructionsId: string = `sui-order-list-instructions-${++nextOrderListId}`;
@@ -150,10 +155,10 @@ export class OrderList<I extends OrderListOption = OrderListOption>
     const blocked: boolean = !this.canReorder(item);
     const last: number = this.value().length - 1;
     return [
-      { label: this.moveUpLabel(), value: 'up', disabled: blocked || index === 0 },
-      { label: this.moveToTopLabel(), value: 'top', disabled: blocked || index === 0 },
-      { label: this.moveDownLabel(), value: 'down', disabled: blocked || index === last },
-      { label: this.moveToBottomLabel(), value: 'bottom', disabled: blocked || index === last },
+      { label: this.text().moveUpLabel, value: 'up', disabled: blocked || index === 0 },
+      { label: this.text().moveToTopLabel, value: 'top', disabled: blocked || index === 0 },
+      { label: this.text().moveDownLabel, value: 'down', disabled: blocked || index === last },
+      { label: this.text().moveToBottomLabel, value: 'bottom', disabled: blocked || index === last },
     ];
   }
 
@@ -233,7 +238,7 @@ export class OrderList<I extends OrderListOption = OrderListOption>
 
     this.pendingFocus.set({ value: source.value, scroll });
     this.value.set(items);
-    this.announcement.set(this.movedMessage()(event, items.length));
+    this.announcement.set(this.text().movedMessage(event, items.length));
     this.reordered.emit(event);
     this.touch.emit();
   }

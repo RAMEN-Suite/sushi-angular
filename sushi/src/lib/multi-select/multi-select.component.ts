@@ -37,6 +37,8 @@ import {
   selectionOverlayPositions,
 } from '../selection';
 import { Spinner } from '../spinner';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type MultiSelectCompareWith,
   type MultiSelectGroupContext,
@@ -93,7 +95,7 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
   implements FormValueControl<MultiSelectModelValue>
 {
   /** Accessible label for the action that clears the selection. */
-  public readonly clearLabel: InputSignal<string> = input<string>('Clear selection');
+  public readonly clearLabel: InputSignal<string | undefined> = input<string>();
 
   /** Selected option values in option order. */
   public readonly value: ModelSignal<MultiSelectModelValue> = model<MultiSelectModelValue>([]);
@@ -104,17 +106,15 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
   public readonly compareWith: InputSignal<MultiSelectCompareWith> = input<MultiSelectCompareWith>(compareSelectionValues);
 
   /** Text shown while no options are selected. */
-  public readonly placeholder: InputSignal<string> = input<string>('Select options');
+  public readonly placeholder: InputSignal<string | undefined> = input<string>();
   /** Message shown when no options are available. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No options available');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Message shown while options are loading. */
-  public readonly loadingMessage: InputSignal<string> = input<string>('Loading options');
+  public readonly loadingMessage: InputSignal<string | undefined> = input<string>();
   /** Formats the live announcement of the selection count, including singular and plural forms. */
-  public readonly selectionMessage: InputSignal<(count: number) => string> = input<(count: number) => string>(
-    (count: number): string => `${count} ${count === 1 ? 'option selected' : 'options selected'}`,
-  );
+  public readonly selectionMessage: InputSignal<((count: number) => string) | undefined> = input<(count: number) => string>();
   /** Label displayed beside the select-all checkbox. */
-  public readonly selectAllLabel: InputSignal<string> = input<string>('Select all');
+  public readonly selectAllLabel: InputSignal<string | undefined> = input<string>();
 
   /** Limits the popup height in pixels before it scrolls. */
   public readonly scrollHeight: InputSignalWithTransform<number, unknown> = input(240, { transform: numberAttribute });
@@ -203,6 +203,15 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
   protected readonly combobox: Signal<Combobox> = viewChild.required(Combobox);
   protected readonly listbox: Signal<Listbox<MultiSelectValue> | undefined> = viewChild(Listbox);
 
+  protected readonly text: Signal<SushiTexts['multiSelect']> = resolveTexts('multiSelect', {
+    placeholder: this.placeholder,
+    clearLabel: this.clearLabel,
+    selectAllLabel: this.selectAllLabel,
+    emptyMessage: this.emptyMessage,
+    loadingMessage: this.loadingMessage,
+    selectionMessage: this.selectionMessage,
+  });
+
   protected readonly expanded: WritableSignal<boolean> = signal(false);
   protected readonly positions: WritableSignal<ConnectedPosition[]> = signal([SELECTION_BELOW, SELECTION_ABOVE]);
 
@@ -212,7 +221,7 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
   protected readonly displayValue: Signal<string> = computed(() => {
     const options: readonly O[] = this.selectedOptions();
     const first: O | undefined = options[0];
-    if (!first) return this.placeholder();
+    if (!first) return this.text().placeholder;
     return options.length === 1 ? first.label : `${first.label} +${options.length - 1}`;
   });
   protected readonly enabledOptions: Signal<readonly O[]> = computed(() =>
@@ -246,7 +255,7 @@ export class MultiSelect<O extends MultiSelectOption = MultiSelectOption>
     toggleAll: (): void => this.handleToggleAll(),
   }));
   protected readonly selectionAnnouncement: Signal<string> = computed(() =>
-    this.changed() ? this.selectionMessage()(this.selectedOptions().length) : '',
+    this.changed() ? this.text().selectionMessage(this.selectedOptions().length) : '',
   );
 
   /** Announces the count only after the user changed the selection, not for the initial or loaded value. */

@@ -17,6 +17,8 @@ import {
 import { LucideArrowDown, LucideArrowUp, LucideArrowUpDown } from '@lucide/angular';
 import { Button } from '../button';
 import { Spinner } from '../spinner';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type TableCellContext,
   type TableCollectionContext,
@@ -61,9 +63,9 @@ export class Table<T> {
   /** Native table caption used when no caption template is provided. */
   public readonly caption: InputSignal<string | null> = input<string | null>(null);
   /** Message shown when the collection is empty. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No records found');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Message announced while rows are loading. */
-  public readonly loadingMessage: InputSignal<string> = input<string>('Loading records');
+  public readonly loadingMessage: InputSignal<string | undefined> = input<string>();
   /** Accessible name used when the table has no caption. */
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
   /** ID of an element that names the table. */
@@ -111,6 +113,11 @@ export class Table<T> {
     TableFooterTemplate,
     { read: TemplateRef },
   );
+
+  protected readonly text: Signal<SushiTexts['table']> = resolveTexts('table', {
+    emptyMessage: this.emptyMessage,
+    loadingMessage: this.loadingMessage,
+  });
 
   protected readonly collectionContext: Signal<TableCollectionContext<T>> = computed((): TableCollectionContext<T> => ({
     $implicit: this.rows(),

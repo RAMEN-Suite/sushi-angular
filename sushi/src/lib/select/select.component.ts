@@ -37,6 +37,8 @@ import {
   selectionOverlayPositions,
 } from '../selection';
 import { Spinner } from '../spinner';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { SelectOptions } from './internal/select-options.component';
 import { SelectTriggerIcons } from './internal/select-trigger-icons.component';
 import {
@@ -93,7 +95,7 @@ export class Select<O extends SelectOption = SelectOption>
   implements FormValueControl<SelectModelValue>
 {
   /** Accessible label for the action that clears the selection. */
-  public readonly clearLabel: InputSignal<string> = input<string>('Clear selection');
+  public readonly clearLabel: InputSignal<string | undefined> = input<string>();
 
   /** Selected option value or `null` when empty. */
   public readonly value: ModelSignal<SelectModelValue> = model<SelectModelValue>(null);
@@ -104,21 +106,21 @@ export class Select<O extends SelectOption = SelectOption>
   public readonly compareWith: InputSignal<SelectCompareWith> = input<SelectCompareWith>(compareSelectionValues);
 
   /** Text shown while no option is selected. */
-  public readonly placeholder: InputSignal<string> = input<string>('Select an option');
+  public readonly placeholder: InputSignal<string | undefined> = input<string>();
 
   /** Shows a search field in the popup. Filtering never changes the selected value. */
   public readonly filter: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Placeholder for the optional search field. */
-  public readonly filterPlaceholder: InputSignal<string> = input<string>('Filter options');
+  public readonly filterPlaceholder: InputSignal<string | undefined> = input<string>();
   /** Accessible name of the optional search field. */
-  public readonly filterLabel: InputSignal<string> = input<string>('Filter options');
+  public readonly filterLabel: InputSignal<string | undefined> = input<string>();
   /** Message displayed when the search matches no options. */
-  public readonly emptyFilterMessage: InputSignal<string> = input<string>('No matching options');
+  public readonly emptyFilterMessage: InputSignal<string | undefined> = input<string>();
 
   /** Message shown when no options are available. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No options available');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Message shown while options are loading. */
-  public readonly loadingMessage: InputSignal<string> = input<string>('Loading options');
+  public readonly loadingMessage: InputSignal<string | undefined> = input<string>();
 
   /** Limits the popup height in pixels before it scrolls. */
   public readonly scrollHeight: InputSignalWithTransform<number, unknown> = input(240, { transform: numberAttribute });
@@ -202,6 +204,16 @@ export class Select<O extends SelectOption = SelectOption>
   protected readonly combobox: Signal<Combobox> = viewChild.required(Combobox);
   protected readonly listbox: Signal<Listbox<SelectValue> | undefined> = viewChild(Listbox);
   protected readonly filterInput: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild('filterInput');
+
+  protected readonly text: Signal<SushiTexts['select']> = resolveTexts('select', {
+    placeholder: this.placeholder,
+    clearLabel: this.clearLabel,
+    filterLabel: this.filterLabel,
+    filterPlaceholder: this.filterPlaceholder,
+    emptyMessage: this.emptyMessage,
+    emptyFilterMessage: this.emptyFilterMessage,
+    loadingMessage: this.loadingMessage,
+  });
 
   protected readonly expanded: WritableSignal<boolean> = signal(false);
   protected readonly positions: WritableSignal<ConnectedPosition[]> = signal([SELECTION_BELOW, SELECTION_ABOVE]);

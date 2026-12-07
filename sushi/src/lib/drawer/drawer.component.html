@@ -10,7 +10,7 @@
     type="button"
     tabindex="-1"
     [disabled]="!dismissible()"
-    [attr.aria-label]="dismissible() ? closeLabel() : null"
+    [attr.aria-label]="dismissible() ? text().closeLabel : null"
     [attr.aria-hidden]="dismissible() ? null : 'true'"
     (click)="handleBackdrop($event)"
   ></button>
@@ -21,7 +21,7 @@
     [id]="drawerId"
     [attr.role]="modalOpen() ? 'dialog' : null"
     [attr.aria-modal]="modalOpen() ? 'true' : null"
-    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel()"
+    [attr.aria-label]="ariaLabelledby() ? null : text().ariaLabel"
     [attr.aria-labelledby]="ariaLabelledby()"
     [attr.aria-describedby]="ariaDescribedby()"
     tabindex="-1"

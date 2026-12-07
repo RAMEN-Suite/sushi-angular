@@ -10,7 +10,7 @@
   [class.sui-navbar--sm]="size() === 'sm'"
   [class.sui-navbar--horizontal]="orientation() === 'horizontal'"
   [class.sui-navbar--menu-center]="items().length && menuAlign() === 'center'"
-  [attr.aria-label]="ariaLabel()"
+  [attr.aria-label]="text().ariaLabel"
   [attr.data-collapsible]="collapsible()"
   [attr.data-expanded]="state.expanded() ? '' : null"
 >
@@ -29,7 +29,7 @@
         [value]="value()"
         [orientation]="orientation()"
         [variant]="variant()"
-        [ariaLabel]="ariaLabel()"
+        [ariaLabel]="text().ariaLabel"
         [template]="itemTemplate()"
         (itemSelected)="itemSelected.emit($event)"
       />
@@ -41,7 +41,7 @@
       [value]="value()"
       [orientation]="orientation()"
       [variant]="variant()"
-      [ariaLabel]="ariaLabel()"
+      [ariaLabel]="text().ariaLabel"
       [template]="itemTemplate()"
       (itemSelected)="itemSelected.emit($event)"
     />
@@ -51,7 +51,7 @@
     <div class="navbar-end gap-1">
       <ng-content select="[suiNavbarAction]" />
       @if (collapsible() && hasContent()) {
-        <button suiButton suiNavbarToggle size="sm" shape="square" severity="neutral" variant="text" [attr.aria-label]="toggleLabel()">
+        <button suiButton suiNavbarToggle size="sm" shape="square" severity="neutral" variant="text" [attr.aria-label]="text().toggleLabel">
           <svg lucideMenu class="size-5" aria-hidden="true"></svg>
         </button>
       }

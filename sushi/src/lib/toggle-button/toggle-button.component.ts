@@ -17,6 +17,8 @@ import {
 } from '@angular/core';
 import { type FormCheckboxControl } from '@angular/forms/signals';
 import { Button } from '../button';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type ToggleButtonContext,
   type ToggleButtonSeverity,
@@ -44,9 +46,9 @@ export class ToggleButton implements FormCheckboxControl {
   public readonly checked: ModelSignal<boolean> = model<boolean>(false);
 
   /** Label displayed while the button is not pressed. */
-  public readonly offLabel: InputSignal<string> = input<string>('Off');
+  public readonly offLabel: InputSignal<string | undefined> = input<string>();
   /** Label displayed while the button is pressed. */
-  public readonly onLabel: InputSignal<string> = input<string>('On');
+  public readonly onLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label used when the visible content does not name the action. */
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
 
@@ -73,6 +75,11 @@ export class ToggleButton implements FormCheckboxControl {
   });
   protected readonly controlTemplate: Signal<TemplateRef<ToggleButtonContext> | undefined> = contentChild(ToggleButtonTemplate, {
     read: TemplateRef,
+  });
+
+  protected readonly text: Signal<SushiTexts['toggleButton']> = resolveTexts('toggleButton', {
+    onLabel: this.onLabel,
+    offLabel: this.offLabel,
   });
 
   protected readonly context: Signal<ToggleButtonContext> = computed<ToggleButtonContext>((): ToggleButtonContext => ({

@@ -27,6 +27,8 @@ import {
   type TabsValue,
   type TabsVariant,
 } from './tabs.interfaces';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 
 /** Switches between related templated views with Angular Aria keyboard behavior. */
 @Component({
@@ -51,7 +53,7 @@ export class Tabs {
   /** Selects tabs on focus or waits for explicit activation. */
   public readonly selectionMode: InputSignal<TabsSelectionMode> = input<TabsSelectionMode>('follow');
   /** Provides an accessible name when the tab list has no visible heading. */
-  public readonly ariaLabel: InputSignal<string | null> = input<string | null>('Tabs');
+  public readonly ariaLabel: InputSignal<string | null | undefined> = input<string | null>();
   /** References a visible heading that names the tab list. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Allows arrow-key navigation to wrap between the first and last tab. */
@@ -62,4 +64,6 @@ export class Tabs {
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 
   protected readonly tabs: Signal<readonly Tab[]> = contentChildren(Tab);
+
+  protected readonly text: Signal<SushiTexts['tabs']> = resolveTexts('tabs', { ariaLabel: this.ariaLabel });
 }

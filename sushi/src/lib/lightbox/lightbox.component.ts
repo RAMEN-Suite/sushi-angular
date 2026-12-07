@@ -9,6 +9,7 @@ import {
   inject,
   input,
   type InputSignal,
+  type Signal,
   type InputSignalWithTransform,
   model,
   type ModelSignal,
@@ -18,6 +19,8 @@ import {
 import type PhotoSwipe from 'photoswipe';
 import type { SlideData } from 'photoswipe';
 import { type GalleryImage } from '../gallery';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { LIGHTBOX_LOADER, type LightboxLoader } from './internal/lightbox-loader.token';
 
 /** Opens Gallery images in a zoomable, gesture-enabled full-screen viewer powered by PhotoSwipe. */
@@ -32,23 +35,32 @@ export class Lightbox<I extends GalleryImage = GalleryImage> {
   /** Controls and reports the active image when a collection is provided. */
   public readonly activeIndex: ModelSignal<number> = model<number>(0);
   /** Accessible name for the modal viewer. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Image viewer');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the close action. */
-  public readonly closeLabel: InputSignal<string> = input<string>('Close');
+  public readonly closeLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the zoom action. */
-  public readonly zoomLabel: InputSignal<string> = input<string>('Zoom');
+  public readonly zoomLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the previous-image action. */
-  public readonly previousLabel: InputSignal<string> = input<string>('Previous image');
+  public readonly previousLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the next-image action. */
-  public readonly nextLabel: InputSignal<string> = input<string>('Next image');
+  public readonly nextLabel: InputSignal<string | undefined> = input<string>();
   /** Message shown when an image cannot be loaded. */
-  public readonly errorMessage: InputSignal<string> = input<string>('The image cannot be loaded');
+  public readonly errorMessage: InputSignal<string | undefined> = input<string>();
   /** Optional visible description. Defaults to the image caption. */
   public readonly description: InputSignal<string | null> = input<string | null>(null);
   /** Shows the zoom control and allows zoom interactions. */
   public readonly zoom: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Lets a mouse wheel zoom the active image without requiring a modifier key. */
   public readonly wheelToZoom: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
+
+  protected readonly text: Signal<SushiTexts['lightbox']> = resolveTexts('lightbox', {
+    ariaLabel: this.ariaLabel,
+    closeLabel: this.closeLabel,
+    zoomLabel: this.zoomLabel,
+    previousLabel: this.previousLabel,
+    nextLabel: this.nextLabel,
+    errorMessage: this.errorMessage,
+  });
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly errorHandler: ErrorHandler = inject(ErrorHandler);
@@ -138,11 +150,11 @@ export class Lightbox<I extends GalleryImage = GalleryImage> {
       ...(this.zoom()
         ? {}
         : { secondaryZoomLevel: 'fit' as const, maxZoomLevel: 'fit' as const, doubleTapAction: false, imageClickAction: false }),
-      closeTitle: this.closeLabel(),
-      zoomTitle: this.zoomLabel(),
-      arrowPrevTitle: this.previousLabel(),
-      arrowNextTitle: this.nextLabel(),
-      errorMsg: this.errorMessage(),
+      closeTitle: this.text().closeLabel,
+      zoomTitle: this.text().zoomLabel,
+      arrowPrevTitle: this.text().previousLabel,
+      arrowNextTitle: this.text().nextLabel,
+      errorMsg: this.text().errorMessage,
       mainClass: 'sui-lightbox',
       bgOpacity: 1,
       returnFocus: true,
@@ -150,7 +162,7 @@ export class Lightbox<I extends GalleryImage = GalleryImage> {
   }
 
   private configureViewer(viewer: PhotoSwipe): void {
-    viewer.on('afterInit', (): void => viewer.element?.setAttribute('aria-label', this.ariaLabel()));
+    viewer.on('afterInit', (): void => viewer.element?.setAttribute('aria-label', this.text().ariaLabel));
     viewer.on('uiRegister', (): void => this.registerCaption(viewer));
     viewer.on('change', (): void => this.zone.run((): void => this.activeIndex.set(viewer.currIndex)));
     viewer.on('close', (): void => this.zone.run((): void => this.open.set(false)));

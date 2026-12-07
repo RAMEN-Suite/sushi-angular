@@ -19,6 +19,8 @@ import {
 import { LucideCheck, LucideCopy } from '@lucide/angular';
 import { Button, type ButtonShape } from '../button';
 import { nonNegativeInteger } from '../number.transforms';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { type CodeButtonContext } from './code.interfaces';
 import { CodeLine } from './code-line.directive';
 import { CodeButtonOffTemplate, CodeButtonOnTemplate, CodeButtonTemplate } from './code.templates';
@@ -43,9 +45,9 @@ export class Code {
   /** Controls the default copy button geometry. */
   public readonly buttonShape: InputSignal<ButtonShape | null> = input<ButtonShape | null>('square');
   /** Provides the accessible name of the default copy button. */
-  public readonly buttonAriaLabel: InputSignal<string> = input<string>('Copy code');
+  public readonly buttonAriaLabel: InputSignal<string | undefined> = input<string>();
   /** Provides the accessible name of the default copy button after a successful copy. */
-  public readonly copiedAriaLabel: InputSignal<string> = input<string>('Code copied');
+  public readonly copiedAriaLabel: InputSignal<string | undefined> = input<string>();
 
   protected readonly codeLines: Signal<readonly CodeLine[]> = contentChildren(CodeLine, { descendants: true });
   protected readonly buttonOnRef: Signal<TemplateRef<void> | undefined> = contentChild(CodeButtonOnTemplate, {
@@ -56,6 +58,11 @@ export class Code {
   });
   protected readonly buttonRef: Signal<TemplateRef<CodeButtonContext> | undefined> = contentChild(CodeButtonTemplate, {
     read: TemplateRef,
+  });
+
+  protected readonly text: Signal<SushiTexts['code']> = resolveTexts('code', {
+    buttonAriaLabel: this.buttonAriaLabel,
+    copiedAriaLabel: this.copiedAriaLabel,
   });
 
   protected readonly isCopied: WritableSignal<boolean> = signal<boolean>(false);

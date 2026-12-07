@@ -23,7 +23,7 @@
     [maxLength]="length()"
     [pattern]="numeric() ? '[0-9]{' + length() + '}' : '.{' + length() + '}'"
     autocomplete="one-time-code"
-    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel()"
+    [attr.aria-label]="ariaLabelledby() ? null : text().ariaLabel"
     [attr.aria-labelledby]="ariaLabelledby()"
     [attr.aria-describedby]="ariaDescribedby()"
     [attr.aria-invalid]="isInvalid() || null"

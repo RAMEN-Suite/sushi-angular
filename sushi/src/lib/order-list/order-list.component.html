@@ -33,7 +33,7 @@
         type="button"
         [suiMenuTrigger]="movement"
         [disabled]="!canReorder(item)"
-        [attr.aria-label]="reorderLabel()(item)"
+        [attr.aria-label]="text().reorderLabel(item)"
         [attr.aria-describedby]="instructionsId"
         aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Shift+ArrowUp Alt+Shift+ArrowDown Alt+Home Alt+End"
         [class.sui-order-list__handle--draggable]="canReorder(item) && dragDrop()"
@@ -53,15 +53,15 @@
         popup
         size="sm"
         severity="neutral"
-        [ariaLabel]="reorderLabel()(item)"
+        [ariaLabel]="text().reorderLabel(item)"
         [disabled]="!canReorder(item)"
         [items]="actions(item, index)"
         (itemSelected)="handleAction(item, $event)"
       />
     </li>
   } @empty {
-    <li class="sui-order-list__empty">{{ emptyMessage() }}</li>
+    <li class="sui-order-list__empty">{{ text().emptyMessage }}</li>
   }
 </ol>
-<p class="sr-only" [id]="instructionsId">{{ instructionsMessage() }}</p>
+<p class="sr-only" [id]="instructionsId">{{ text().instructionsMessage }}</p>
 <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</span>

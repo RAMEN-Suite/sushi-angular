@@ -6,7 +6,7 @@
   [class.toast-top]="vertical() === 'top'"
   [class.toast-middle]="vertical() === 'middle'"
   [class.toast-bottom]="vertical() === 'bottom'"
-  [attr.aria-label]="ariaLabel()"
+  [attr.aria-label]="text().ariaLabel"
 >
   @for (item of visibleToasts(); track item.id) {
     <div

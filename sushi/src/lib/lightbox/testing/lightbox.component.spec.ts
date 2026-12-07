@@ -207,12 +207,13 @@ describe('Lightbox trigger', (): void => {
 
     const [source, options] = requireItem(launcher.show.mock.calls, 0) as [
       GalleryImage,
-      { ariaLabel: string; zoom: boolean; wheelToZoom: boolean },
+      { ariaLabel: string | undefined; zoom: boolean; wheelToZoom: boolean },
     ];
 
     expect(source.src).toContain('menu.jpg');
     expect(source).toMatchObject({ width: 640, height: 480, alt: 'Seasonal menu' });
-    expect(options).toMatchObject({ ariaLabel: 'Image viewer', zoom: true, wheelToZoom: false });
+    expect(options).toMatchObject({ zoom: true, wheelToZoom: false });
+    expect(options.ariaLabel).toBeUndefined();
   });
 
   it('opens with Space without allowing the page to scroll', (): void => {

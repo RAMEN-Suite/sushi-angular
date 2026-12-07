@@ -246,7 +246,11 @@ function readSignalType(property: ts.PropertyDeclaration, checker: ts.TypeChecke
   return checker.typeToString(checker.getTypeAtLocation(property));
 }
 
-function readDefaultValue(property: ts.PropertyDeclaration, kind: ApiMemberKind): string | null {
+function readDefaultValue(
+  property: ts.PropertyDeclaration,
+  kind: ApiMemberKind,
+  textDefaults: ReadonlyMap<string, string>,
+): string | null {
   const initializer: ts.Expression | undefined = property.initializer;
   if (!initializer || !ts.isCallExpression(initializer) || kind === 'output') return null;
 
@@ -254,7 +258,74 @@ function readDefaultValue(property: ts.PropertyDeclaration, kind: ApiMemberKind)
     return 'required';
   }
 
-  return initializer.arguments.at(0)?.getText() ?? 'undefined';
+  return initializer.arguments.at(0)?.getText() ?? textDefaults.get(property.name.getText()) ?? 'undefined';
+}
+
+function aliasTarget(symbol: ts.Symbol | undefined, checker: ts.TypeChecker): ts.Symbol | undefined {
+  return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+}
+
+function findImport(source: ts.SourceFile, name: string): ts.ImportSpecifier | undefined {
+  for (const statement of source.statements) {
+    const bindings: ts.NamedImportBindings | undefined = ts.isImportDeclaration(statement)
+      ? statement.importClause?.namedBindings
+      : undefined;
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    const specifier: ts.ImportSpecifier | undefined = bindings.elements.find(
+      (element: ts.ImportSpecifier): boolean => element.name.text === name,
+    );
+    if (specifier) return specifier;
+  }
+
+  return undefined;
+}
+
+function objectProperty(object: ts.Expression | undefined, name: string): ts.Expression | undefined {
+  if (!object || !ts.isObjectLiteralExpression(object)) return undefined;
+  const property: ts.ObjectLiteralElementLike | undefined = object.properties.find(
+    (item: ts.ObjectLiteralElementLike): boolean => item.name?.getText() === name,
+  );
+  return property && ts.isPropertyAssignment(property) ? property.initializer : undefined;
+}
+
+/** Reads one group of `SUSHI_DEFAULT_TEXTS`, which the file declaring `resolveTexts` imports. */
+function findDefaultTexts(resolver: ts.Identifier, group: string, checker: ts.TypeChecker): ts.Expression | undefined {
+  const source: ts.SourceFile | undefined = aliasTarget(checker.getSymbolAtLocation(resolver), checker)
+    ?.declarations?.at(0)
+    ?.getSourceFile();
+  const specifier: ts.ImportSpecifier | undefined = source && findImport(source, 'SUSHI_DEFAULT_TEXTS');
+  const declaration: ts.Declaration | undefined =
+    specifier && aliasTarget(checker.getSymbolAtLocation(specifier.name), checker)?.declarations?.at(0);
+  return declaration && ts.isVariableDeclaration(declaration) ? objectProperty(declaration.initializer, group) : undefined;
+}
+
+function addTextDefaults(
+  defaults: Map<string, string>,
+  call: ts.CallExpression,
+  resolver: ts.Identifier,
+  checker: ts.TypeChecker,
+): void {
+  const [group, inputs] = call.arguments;
+  if (!group || !ts.isStringLiteralLike(group) || !inputs || !ts.isObjectLiteralExpression(inputs)) return;
+  const texts: ts.Expression | undefined = findDefaultTexts(resolver, group.text, checker);
+
+  for (const entry of inputs.properties) {
+    if (!ts.isPropertyAssignment(entry) || !ts.isPropertyAccessExpression(entry.initializer)) continue;
+    const text: ts.Expression | undefined = objectProperty(texts, entry.name.getText());
+    if (text) defaults.set(entry.initializer.name.text, text.getText());
+  }
+}
+
+/** Maps text inputs passed to `resolveTexts('group', { key: this.input })` to their default text. */
+function readTextDefaults(node: ts.ClassDeclaration, checker: ts.TypeChecker): ReadonlyMap<string, string> {
+  const defaults: Map<string, string> = new Map();
+  for (const member of node.members) {
+    const call: ts.Expression | undefined = ts.isPropertyDeclaration(member) ? member.initializer : undefined;
+    if (!call || !ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) continue;
+    if (call.expression.text === 'resolveTexts') addTextDefaults(defaults, call, call.expression, checker);
+  }
+
+  return defaults;
 }
 
 function readMethodType(method: ts.MethodDeclaration): string {
@@ -276,7 +347,11 @@ function readSignalName(member: ts.PropertyDeclaration, kind: ApiMemberKind): st
   return alias && ts.isStringLiteralLike(alias.initializer) ? alias.initializer.text : member.name.getText();
 }
 
-function readPropertyMember(member: ts.PropertyDeclaration, checker: ts.TypeChecker): ApiMember | null {
+function readPropertyMember(
+  member: ts.PropertyDeclaration,
+  checker: ts.TypeChecker,
+  textDefaults: ReadonlyMap<string, string>,
+): ApiMember | null {
   const kind: ApiMemberKind | null = readSignalKind(member.initializer, checker);
   if (!kind) return null;
 
@@ -284,7 +359,7 @@ function readPropertyMember(member: ts.PropertyDeclaration, checker: ts.TypeChec
     name: readSignalName(member, kind),
     kind,
     type: readSignalType(member, checker),
-    defaultValue: readDefaultValue(member, kind),
+    defaultValue: readDefaultValue(member, kind, textDefaults),
     description: readJSDoc(member),
   };
 }
@@ -303,10 +378,14 @@ function readMethodMember(member: ts.MethodDeclaration): ApiMember | null {
   };
 }
 
-function readMember(member: ts.ClassElement, checker: ts.TypeChecker): ApiMember | null {
+function readMember(
+  member: ts.ClassElement,
+  checker: ts.TypeChecker,
+  textDefaults: ReadonlyMap<string, string>,
+): ApiMember | null {
   if (!member.name || !isPublic(member) || isInternal(member)) return null;
 
-  if (ts.isPropertyDeclaration(member)) return readPropertyMember(member, checker);
+  if (ts.isPropertyDeclaration(member)) return readPropertyMember(member, checker, textDefaults);
   if (ts.isMethodDeclaration(member)) return readMethodMember(member);
 
   return null;
@@ -314,8 +393,9 @@ function readMember(member: ts.ClassElement, checker: ts.TypeChecker): ApiMember
 
 function readDeclaredMembers(node: ts.ClassDeclaration, checker: ts.TypeChecker): ApiMember[] {
   const members: ApiMember[] = [];
+  const textDefaults: ReadonlyMap<string, string> = readTextDefaults(node, checker);
   for (const classMember of node.members) {
-    const member: ApiMember | null = readMember(classMember, checker);
+    const member: ApiMember | null = readMember(classMember, checker, textDefaults);
     if (member) members.push(member);
   }
 
@@ -329,8 +409,7 @@ function findBaseClass(node: ts.ClassDeclaration, checker: ts.TypeChecker): ts.C
   const heritage: ts.ExpressionWithTypeArguments | undefined = clause?.types[0];
   if (!heritage) return null;
 
-  const symbol: ts.Symbol | undefined = checker.getSymbolAtLocation(heritage.expression);
-  const target: ts.Symbol | undefined = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+  const target: ts.Symbol | undefined = aliasTarget(checker.getSymbolAtLocation(heritage.expression), checker);
   return target?.declarations?.find(ts.isClassDeclaration) ?? null;
 }
 

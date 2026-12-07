@@ -21,7 +21,7 @@
         @if (onTemplate(); as template) {
           <ng-container [ngTemplateOutlet]="template" />
         } @else {
-          {{ onLabel() }}
+          {{ text().onLabel }}
         }
       </span>
     } @else {
@@ -29,7 +29,7 @@
         @if (offTemplate(); as template) {
           <ng-container [ngTemplateOutlet]="template" />
         } @else {
-          {{ offLabel() }}
+          {{ text().offLabel }}
         }
       </span>
     }

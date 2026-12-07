@@ -10,7 +10,7 @@ import {
 import { type GalleryImage } from '../gallery';
 import { LightboxLauncher } from './internal/lightbox-launcher.service';
 
-/** Opens one native image in a Lightbox. */
+/** Opens one native image in a Lightbox. Texts left unset use the Lightbox texts. */
 @Directive({
   selector: 'img[suiLightbox]',
   host: {
@@ -30,17 +30,17 @@ export class LightboxTrigger<I extends GalleryImage = GalleryImage> {
   /** Lets a mouse wheel zoom the active image without requiring a modifier key. */
   public readonly wheelToZoom: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Accessible name for the modal viewer. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Image viewer');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the close action. */
-  public readonly closeLabel: InputSignal<string> = input<string>('Close');
+  public readonly closeLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the zoom action. */
-  public readonly zoomLabel: InputSignal<string> = input<string>('Zoom');
+  public readonly zoomLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the previous-image action. */
-  public readonly previousLabel: InputSignal<string> = input<string>('Previous image');
+  public readonly previousLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the next-image action. */
-  public readonly nextLabel: InputSignal<string> = input<string>('Next image');
+  public readonly nextLabel: InputSignal<string | undefined> = input<string>();
   /** Message shown when an image cannot be loaded. */
-  public readonly errorMessage: InputSignal<string> = input<string>('The image cannot be loaded');
+  public readonly errorMessage: InputSignal<string | undefined> = input<string>();
   /** Optional visible description. Defaults to the metadata caption. */
   public readonly description: InputSignal<string | null> = input<string | null>(null);
 

@@ -11,7 +11,7 @@
     [value]="value()"
     [disabled]="disabled()"
     [attr.aria-disabled]="disabled() || null"
-    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() + '. ' + currentColorMessage()(value())"
+    [attr.aria-label]="ariaLabelledby() ? null : text().ariaLabel + '. ' + text().currentColorMessage(value())"
     [attr.aria-labelledby]="ariaLabelledby()"
     [attr.aria-describedby]="describedBy()"
     (input)="handleColorInput($event)"
@@ -34,7 +34,7 @@
       [value]="inputValue()"
       [disabled]="disabled()"
       [attr.aria-disabled]="disabled() || null"
-      [attr.aria-label]="id() || ariaLabelledby() ? null : hexLabel()"
+      [attr.aria-label]="id() || ariaLabelledby() ? null : text().hexLabel"
       [attr.aria-labelledby]="ariaLabelledby()"
       [attr.aria-describedby]="describedBy()"
       (input)="handleTextInput($event)"
@@ -44,14 +44,14 @@
   <ng-content select="[suiJoinItem]" />
 </div>
 @if (localInvalid()) {
-  <p class="text-error" [id]="errorId()" role="alert">{{ invalidMessage() }}</p>
+  <p class="text-error" [id]="errorId()" role="alert">{{ text().invalidMessage }}</p>
 }
 <span class="sr-only" aria-live="polite">{{ announcement() }}</span>
 @if (presets().length > 0) {
   <div
     class="sui-color-picker__presets flex flex-wrap"
     role="radiogroup"
-    [attr.aria-label]="ariaLabelledby() ? null : presetsLabel()"
+    [attr.aria-label]="ariaLabelledby() ? null : text().presetsLabel"
     [attr.aria-labelledby]="ariaLabelledby()"
   >
     @for (option of options(); track $index; let index = $index) {

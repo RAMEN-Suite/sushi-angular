@@ -24,6 +24,8 @@ import { nonNegativeInteger, positiveInteger } from '../number.transforms';
 import { Pagination } from '../pagination';
 import { SelectButton, type SelectButtonOption, SelectButtonOptionTemplate, type SelectButtonValue } from '../select-button';
 import { Spinner } from '../spinner';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type DataViewCollectionContext,
   type DataViewItemContext,
@@ -73,15 +75,15 @@ export class DataView<T> {
   /** ID of an element that names the item collection. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible name for the optional layout selector. */
-  public readonly layoutLabel: InputSignal<string> = input<string>('Layout');
+  public readonly layoutLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the list layout option. */
-  public readonly listLabel: InputSignal<string> = input<string>('List');
+  public readonly listLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the grid layout option. */
-  public readonly gridLabel: InputSignal<string> = input<string>('Grid');
+  public readonly gridLabel: InputSignal<string | undefined> = input<string>();
   /** Message shown when no items are available. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No items found');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Message announced while items are loading. */
-  public readonly loadingMessage: InputSignal<string> = input<string>('Loading items');
+  public readonly loadingMessage: InputSignal<string | undefined> = input<string>();
   /** Minimum responsive width of one grid item. */
   public readonly minItemWidth: InputSignal<string> = input<string>('16rem');
   /** CSS height of an optional independently scrolling collection viewport. */
@@ -112,7 +114,7 @@ export class DataView<T> {
     transform: nonNegativeInteger,
   });
   /** Text shown by the default incremental-loading action. */
-  public readonly loadMoreLabel: InputSignal<string> = input<string>('Load more');
+  public readonly loadMoreLabel: InputSignal<string | undefined> = input<string>();
 
   /** Emits when the collection needs the next externally managed segment. */
   public readonly loadMore: OutputEmitterRef<void> = output();
@@ -143,9 +145,18 @@ export class DataView<T> {
   protected readonly scrollViewport: Signal<ElementRef<HTMLElement>> = viewChild.required('scrollViewport');
   protected readonly loadMoreTrigger: Signal<ElementRef<HTMLElement> | undefined> = viewChild('loadMoreTrigger');
 
+  protected readonly text: Signal<SushiTexts['dataView']> = resolveTexts('dataView', {
+    layoutLabel: this.layoutLabel,
+    listLabel: this.listLabel,
+    gridLabel: this.gridLabel,
+    loadMoreLabel: this.loadMoreLabel,
+    emptyMessage: this.emptyMessage,
+    loadingMessage: this.loadingMessage,
+  });
+
   protected readonly layoutOptions: Signal<readonly SelectButtonOption[]> = computed((): readonly SelectButtonOption[] =>
     this.layouts().map((layout: DataViewLayout): SelectButtonOption => ({
-      label: layout === 'list' ? this.listLabel() : this.gridLabel(),
+      label: layout === 'list' ? this.text().listLabel : this.text().gridLabel,
       value: layout,
     })),
   );

@@ -1,4 +1,4 @@
-<nav class="breadcrumbs" [attr.aria-label]="ariaLabel()">
+<nav class="breadcrumbs" [attr.aria-label]="text().ariaLabel">
   <ol>
     @for (item of items(); track item.value; let index = $index) {
       <li>

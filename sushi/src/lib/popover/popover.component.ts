@@ -26,6 +26,8 @@ import {
 import { LucideX } from '@lucide/angular';
 import { Button } from '../button';
 import { OPPOSITE_PLACEMENT, placementPosition, resolvePlacement } from '../internal/overlay-placement';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { type PopoverPlacement } from './popover.interfaces';
 
 let nextPopoverId: number = 0;
@@ -73,7 +75,7 @@ let nextPopoverId: number = 0;
             severity="neutral"
             variant="text"
             class="sui-popover__close"
-            [attr.aria-label]="closeLabel()"
+            [attr.aria-label]="text().closeLabel"
             (click)="hide(true)"
           >
             <svg lucideX class="size-4" aria-hidden="true"></svg>
@@ -98,7 +100,7 @@ export class Popover {
   /** ID of the visible element that labels the Popover. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible label for the close action. */
-  public readonly closeLabel: InputSignal<string> = input<string>('Close');
+  public readonly closeLabel: InputSignal<string | undefined> = input<string>();
   /** Allows pointer interaction outside the Popover to close it. */
   public readonly dismissible: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Allows Escape to close the Popover independently of outside dismissal. */
@@ -109,6 +111,8 @@ export class Popover {
   public readonly autoFocus: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
 
   private readonly surface: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('surface');
+
+  protected readonly text: Signal<SushiTexts['popover']> = resolveTexts('popover', { closeLabel: this.closeLabel });
 
   /** Stable ID referenced by Popover triggers. */
   public readonly popoverId: string = `sui-popover-${++nextPopoverId}`;

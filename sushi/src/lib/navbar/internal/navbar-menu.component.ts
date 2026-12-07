@@ -35,7 +35,7 @@ export class NavbarMenu<I extends NavbarItem = NavbarItem> {
   /** Top-level destinations and disclosures rendered by the Navbar. */
   public readonly items: InputSignal<readonly I[]> = input.required<readonly I[]>();
   /** Accessible label for the navigation list. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Primary links');
+  public readonly ariaLabel: InputSignal<string> = input.required<string>();
   /** Controls how items are arranged. */
   public readonly orientation: InputSignal<NavbarOrientation> = input<NavbarOrientation>('responsive');
   /** Selects a button-like menu treatment or native link treatment. */

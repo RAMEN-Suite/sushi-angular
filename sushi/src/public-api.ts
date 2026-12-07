@@ -52,6 +52,7 @@ export * from './lib/status';
 export * from './lib/table';
 export * from './lib/tabs';
 export * from './lib/textarea';
+export * from './lib/texts';
 export * from './lib/toast';
 export * from './lib/toggle';
 export * from './lib/toggle-button';

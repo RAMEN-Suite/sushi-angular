@@ -28,6 +28,8 @@ import { Button } from '../button';
 import { FormControlState, type FormControlSize } from '../form-control';
 import { nonNegativeInteger } from '../number.transforms';
 import { Join, JoinItem } from '../join';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { type InputNumberButtonsContext } from './input-number.interfaces';
 import { InputNumberButtonsTemplate } from './input-number.templates';
 
@@ -87,9 +89,9 @@ export class InputNumber extends FormControlState implements FormValueControl<nu
   /** Shows increment and decrement controls. */
   public readonly showButtons: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Accessible label for the default increment button, independent of number locale. */
-  public readonly incrementLabel: InputSignal<string> = input<string>('Increase');
+  public readonly incrementLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the default decrement button, independent of number locale. */
-  public readonly decrementLabel: InputSignal<string> = input<string>('Decrease');
+  public readonly decrementLabel: InputSignal<string | undefined> = input<string>();
   /** Expands the component to the available width. */
   public readonly fluid: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Disables numeric entry, focus, and step actions. */
@@ -103,6 +105,11 @@ export class InputNumber extends FormControlState implements FormValueControl<nu
     { read: TemplateRef },
   );
   private readonly inputElement: Signal<ElementRef<HTMLInputElement>> = viewChild.required('inputElement');
+
+  protected readonly text: Signal<SushiTexts['inputNumber']> = resolveTexts('inputNumber', {
+    incrementLabel: this.incrementLabel,
+    decrementLabel: this.decrementLabel,
+  });
 
   protected readonly formatter: Signal<Intl.NumberFormat> = computed(
     () =>

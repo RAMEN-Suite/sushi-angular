@@ -16,7 +16,7 @@
         severity="neutral"
         [options]="layoutOptions()"
         [value]="layout()"
-        [ariaLabel]="layoutLabel()"
+        [ariaLabel]="text().layoutLabel"
         (valueChange)="handleLayout($event)"
       >
         <ng-template suiSelectButtonOption let-option>
@@ -46,7 +46,7 @@
           role="status"
         >
           <span suiSpinner size="sm"></span>
-          {{ loadingMessage() }}
+          {{ text().loadingMessage }}
         </span>
       }
     </div>
@@ -68,7 +68,9 @@
           @if (emptyTemplate(); as template) {
             <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="collectionContext()" />
           } @else {
-            <span class="block px-4 py-12 text-center text-(length:--sui-font-size-md) text-(--sui-color-muted)">{{ emptyMessage() }}</span>
+            <span class="block px-4 py-12 text-center text-(length:--sui-font-size-md) text-(--sui-color-muted)">{{
+              text().emptyMessage
+            }}</span>
           }
         </li>
       }
@@ -81,7 +83,7 @@
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="loadMoreContext()" />
       } @else {
         <button suiButton type="button" size="sm" severity="neutral" variant="soft" [loading]="loadingMore()" (click)="handleLoadMore()">
-          {{ loadMoreLabel() }}
+          {{ text().loadMoreLabel }}
         </button>
       }
     </div>

@@ -31,6 +31,8 @@ import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition } from '@
 import { type FormControlSeverity, type FormControlSize, FormControlState } from '../form-control';
 import { compareSelectionValues, filterSelectionOption, SELECTION_ABOVE, SELECTION_BELOW } from '../selection';
 import { Spinner } from '../spinner';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type AutocompleteCompareWith,
   type AutocompleteFilter,
@@ -85,15 +87,13 @@ export class Autocomplete<O extends AutocompleteOption = AutocompleteOption>
   public readonly filterWith: InputSignal<AutocompleteFilter> = input<AutocompleteFilter>(filterSelectionOption);
 
   /** Text shown while the input is empty. */
-  public readonly placeholder: InputSignal<string> = input<string>('Search');
+  public readonly placeholder: InputSignal<string | undefined> = input<string>();
   /** Message shown when no suggestion matches. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No suggestions found');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Formats the live announcement for a positive filtered suggestion count. Defaults to English with singular/plural forms. */
-  public readonly suggestionsMessage: InputSignal<(count: number) => string> = input<(count: number) => string>(
-    (count: number): string => `${count} ${count === 1 ? 'suggestion' : 'suggestions'} available.`,
-  );
+  public readonly suggestionsMessage: InputSignal<((count: number) => string) | undefined> = input<(count: number) => string>();
   /** Message shown while suggestions are loading. */
-  public readonly loadingMessage: InputSignal<string> = input<string>('Loading suggestions');
+  public readonly loadingMessage: InputSignal<string | undefined> = input<string>();
   /** Message shown instead of suggestions when loading failed. */
   public readonly errorMessage: InputSignal<string | null> = input<string | null>(null);
 
@@ -169,6 +169,13 @@ export class Autocomplete<O extends AutocompleteOption = AutocompleteOption>
   protected readonly combobox: Signal<Combobox> = viewChild.required(Combobox);
   protected readonly listbox: Signal<Listbox<AutocompleteValue> | undefined> = viewChild(Listbox);
 
+  protected readonly text: Signal<SushiTexts['autocomplete']> = resolveTexts('autocomplete', {
+    placeholder: this.placeholder,
+    emptyMessage: this.emptyMessage,
+    loadingMessage: this.loadingMessage,
+    suggestionsMessage: this.suggestionsMessage,
+  });
+
   protected readonly query: WritableSignal<string | null> = signal<string | null>(null);
   protected readonly showAll: WritableSignal<boolean> = signal(false);
   protected readonly expanded: WritableSignal<boolean> = signal<boolean>(false);
@@ -194,13 +201,13 @@ export class Autocomplete<O extends AutocompleteOption = AutocompleteOption>
     return option ? [option.value] : [];
   });
   protected readonly emptyContext: Signal<AutocompleteStatusContext> = computed(() => ({
-    $implicit: this.emptyMessage(),
-    message: this.emptyMessage(),
+    $implicit: this.text().emptyMessage,
+    message: this.text().emptyMessage,
     query: this.inputValue(),
   }));
   protected readonly loadingContext: Signal<AutocompleteStatusContext> = computed(() => ({
-    $implicit: this.loadingMessage(),
-    message: this.loadingMessage(),
+    $implicit: this.text().loadingMessage,
+    message: this.text().loadingMessage,
     query: this.inputValue(),
   }));
   protected readonly errorContext: Signal<AutocompleteStatusContext> = computed(() => {

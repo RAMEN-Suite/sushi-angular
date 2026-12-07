@@ -42,18 +42,18 @@
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context" />
       </span>
     } @else {
-      <span class="min-w-0 grow truncate text-(--sui-color-subtle)">{{ placeholder() }}</span>
+      <span class="min-w-0 grow truncate text-(--sui-color-subtle)">{{ text().placeholder }}</span>
     }
   } @else {
     <span class="min-w-0 grow truncate" [class.sui-form-control--placeholder]="!selectedOption()">
-      {{ selectedOption()?.label ?? placeholder() }}
+      {{ selectedOption()?.label ?? text().placeholder }}
     </span>
   }
 
   <sui-select-trigger-icons
     [loading]="loading()"
     [clearable]="!disabled() && showClear() && !!selectedOption()"
-    [clearLabel]="clearLabel()"
+    [clearLabel]="text().clearLabel"
     [loadingIconTemplate]="loadingIconTemplate()"
     [clearIconTemplate]="clearIconTemplate()"
     [dropdownIconTemplate]="dropdownIconTemplate()"
@@ -84,7 +84,7 @@
         ngComboboxWidget
         role="dialog"
         tabindex="-1"
-        [attr.aria-label]="ariaLabel() ?? placeholder()"
+        [attr.aria-label]="ariaLabel() ?? text().placeholder"
         [attr.aria-labelledby]="ariaLabelledby()"
         class="sui-internal-size-text sui-internal-overlay-surface w-full overflow-hidden rounded-box border"
         [attr.data-size]="size()"
@@ -104,8 +104,8 @@
               type="search"
               autocomplete="off"
               [value]="filterQuery()"
-              [placeholder]="filterPlaceholder()"
-              [attr.aria-label]="filterLabel()"
+              [placeholder]="text().filterPlaceholder"
+              [attr.aria-label]="text().filterLabel"
               [attr.aria-controls]="listbox()?.element?.id"
               [attr.aria-activedescendant]="listbox()?.activeDescendant()"
               (input)="handleFilter($event)"
@@ -118,11 +118,11 @@
             @if (loadingTemplate(); as template) {
               <ng-container
                 [ngTemplateOutlet]="template"
-                [ngTemplateOutletContext]="{ $implicit: loadingMessage(), message: loadingMessage() }"
+                [ngTemplateOutletContext]="{ $implicit: text().loadingMessage, message: text().loadingMessage }"
               />
             } @else {
               <div class="flex items-center justify-center gap-2 p-4 text-(--sui-color-muted)">
-                <span suiSpinner size="sm"></span>{{ loadingMessage() }}
+                <span suiSpinner size="sm"></span>{{ text().loadingMessage }}
               </div>
             }
           </div>
@@ -131,7 +131,7 @@
             @if (emptyTemplate(); as template) {
               <ng-container [ngTemplateOutlet]="template" />
             } @else {
-              {{ options().length ? emptyFilterMessage() : emptyMessage() }}
+              {{ options().length ? text().emptyFilterMessage : text().emptyMessage }}
             }
           </div>
         } @else {
@@ -144,7 +144,7 @@
             focusMode="activedescendant"
             selectionMode="explicit"
             [value]="listboxValue()"
-            [attr.aria-label]="ariaLabel() ?? placeholder()"
+            [attr.aria-label]="ariaLabel() ?? text().placeholder"
             [attr.aria-labelledby]="ariaLabelledby()"
             (valueChange)="handleSelection($event)"
           >
@@ -173,11 +173,11 @@
             @if (loadingTemplate(); as template) {
               <ng-container
                 [ngTemplateOutlet]="template"
-                [ngTemplateOutletContext]="{ $implicit: loadingMessage(), message: loadingMessage() }"
+                [ngTemplateOutletContext]="{ $implicit: text().loadingMessage, message: text().loadingMessage }"
               />
             } @else {
               <div class="flex items-center justify-center gap-2 p-4 text-(--sui-color-muted)">
-                <span suiSpinner size="sm"></span>{{ loadingMessage() }}
+                <span suiSpinner size="sm"></span>{{ text().loadingMessage }}
               </div>
             }
           </div>
@@ -186,7 +186,7 @@
             @if (emptyTemplate(); as template) {
               <ng-container [ngTemplateOutlet]="template" />
             } @else {
-              {{ emptyMessage() }}
+              {{ text().emptyMessage }}
             }
           </div>
         } @else {
@@ -201,7 +201,7 @@
             selectionMode="explicit"
             [value]="listboxValue()"
             [activeDescendant]="listbox.activeDescendant()"
-            [attr.aria-label]="ariaLabel() ?? placeholder()"
+            [attr.aria-label]="ariaLabel() ?? text().placeholder"
             [attr.aria-labelledby]="ariaLabelledby()"
             (valueChange)="handleSelection($event)"
           >

@@ -22,6 +22,8 @@ import { type LucideIconData } from '@lucide/angular';
 import { Button } from '../button';
 import { Message, type MessageSeverity } from '../message';
 import { positiveInteger } from '../number.transforms';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type ToastDismissLabel,
   type ToastHorizontalPosition,
@@ -58,16 +60,19 @@ export class Toast {
   /** Maximum number of recent Toasts rendered at once. */
   public readonly maxVisible: InputSignalWithTransform<number, unknown> = input(5, { transform: positiveInteger });
   /** Accessible name of the notification region. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Notifications');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
 
   /** Accessible close label or formatter. Bind translated text or a function of the Toast data. */
-  public readonly dismissLabel: InputSignal<ToastDismissLabel> = input<ToastDismissLabel>(
-    (toast: ToastItem): string => `Dismiss ${toast.message}`,
-  );
+  public readonly dismissLabel: InputSignal<ToastDismissLabel | undefined> = input<ToastDismissLabel>();
   /** Optional entry and exit motion. CSS tokens configure timing; reduced motion disables it. */
   public readonly motion: InputSignal<ToastMotion> = input<ToastMotion>('none');
 
   protected readonly contentTemplates: Signal<readonly ToastContentTemplate[]> = contentChildren(ToastContentTemplate);
+
+  protected readonly text: Signal<SushiTexts['toast']> = resolveTexts('toast', {
+    ariaLabel: this.ariaLabel,
+    dismissLabel: this.dismissLabel,
+  });
   protected readonly visibleToasts: Signal<readonly ToastItem[]> = computed((): readonly ToastItem[] =>
     this.service.toasts().slice(-this.maxVisible()),
   );
@@ -75,7 +80,7 @@ export class Toast {
   protected readonly service: ToastService = inject(ToastService);
 
   protected accessibleDismissLabel(item: ToastItem): string {
-    const label: ToastDismissLabel = this.dismissLabel();
+    const label: ToastDismissLabel = this.text().dismissLabel;
     return typeof label === 'string' ? label : label(item);
   }
 

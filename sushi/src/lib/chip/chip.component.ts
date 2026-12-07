@@ -18,6 +18,8 @@ import {
 import { LucideX } from '@lucide/angular';
 import { type ChipContentContext, type ChipSeverity, type ChipSize, type ChipVariant } from './chip.interfaces';
 import { ChipContentTemplate, ChipRemoveIconTemplate } from './chip.templates';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 
 /** Displays a compact value that can optionally be removed. */
 @Component({
@@ -60,9 +62,8 @@ export class Chip {
   /** Accessible name overriding the label-derived default. */
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
   /** Formats the accessible name of a removable chip from its label. */
-  public readonly removeLabel: InputSignal<(label: string | null) => string> = input<(label: string | null) => string>(
-    (label: string | null): string => (label ? `Remove ${label}` : 'Remove chip'),
-  );
+  public readonly removeLabel: InputSignal<((label: string | null) => string) | undefined> =
+    input<(label: string | null) => string>();
   /** IDs of elements that label the chip. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Allows pointer and keyboard removal. */
@@ -85,6 +86,8 @@ export class Chip {
   protected readonly removeIconTemplate: Signal<TemplateRef<void> | undefined> = contentChild(ChipRemoveIconTemplate, {
     read: TemplateRef,
   });
+
+  protected readonly text: Signal<SushiTexts['chip']> = resolveTexts('chip', { removeLabel: this.removeLabel });
   protected readonly contentContext: Signal<ChipContentContext> = computed(() => ({
     $implicit: this.label(),
     label: this.label(),
@@ -94,7 +97,7 @@ export class Chip {
   protected readonly computedAriaLabel: Signal<string | null> = computed(() => {
     if (this.ariaLabelledby()) return null;
     if (this.ariaLabel()) return this.ariaLabel();
-    return this.removable() ? this.removeLabel()(this.label()) : this.label();
+    return this.removable() ? this.text().removeLabel(this.label()) : this.label();
   });
   protected readonly removed: WritableSignal<boolean> = signal(false);
 

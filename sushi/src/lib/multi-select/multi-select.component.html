@@ -49,7 +49,7 @@
   <sui-select-trigger-icons
     [loading]="loading()"
     [clearable]="!disabled() && showClear() && value().length > 0"
-    [clearLabel]="clearLabel()"
+    [clearLabel]="text().clearLabel"
     [loadingIconTemplate]="loadingIconTemplate()"
     [clearIconTemplate]="clearIconTemplate()"
     [dropdownIconTemplate]="dropdownIconTemplate()"
@@ -90,7 +90,7 @@
                 [disabled]="disabled() || !enabledOptions().length"
                 (change)="handleToggleAll()"
               />
-              {{ selectAllLabel() }}
+              {{ text().selectAllLabel }}
             </label>
           }
           @if (headerTemplate(); as template) {
@@ -103,11 +103,11 @@
           @if (loadingTemplate(); as template) {
             <ng-container
               [ngTemplateOutlet]="template"
-              [ngTemplateOutletContext]="{ $implicit: loadingMessage(), message: loadingMessage() }"
+              [ngTemplateOutletContext]="{ $implicit: text().loadingMessage, message: text().loadingMessage }"
             />
           } @else {
             <div class="flex items-center justify-center gap-2 p-4 text-(--sui-color-muted)">
-              <span suiSpinner size="sm"></span>{{ loadingMessage() }}
+              <span suiSpinner size="sm"></span>{{ text().loadingMessage }}
             </div>
           }
         </div>
@@ -116,7 +116,7 @@
           @if (emptyTemplate(); as template) {
             <ng-container [ngTemplateOutlet]="template" />
           } @else {
-            {{ emptyMessage() }}
+            {{ text().emptyMessage }}
           }
         </div>
       } @else {
@@ -132,7 +132,7 @@
           selectionMode="explicit"
           [value]="listboxValue()"
           [activeDescendant]="listbox.activeDescendant()"
-          [attr.aria-label]="ariaLabel() ?? placeholder()"
+          [attr.aria-label]="ariaLabel() ?? text().placeholder"
           [attr.aria-labelledby]="ariaLabelledby()"
           (valueChange)="handleSelection($event)"
         >

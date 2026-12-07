@@ -23,6 +23,8 @@ import { type FormValueControl } from '@angular/forms/signals';
 import { LucideX } from '@lucide/angular';
 import { Button } from '../button';
 import { FormControlState } from '../form-control';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { type FileDropContentContext, type FileDropItemContext, type FileDropRejection } from './file-drop.interfaces';
 import { FileDropContentTemplate, FileDropItemTemplate } from './file-drop.templates';
 
@@ -53,30 +55,26 @@ export class FileDrop extends FormControlState implements FormValueControl<reado
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 
   /** Primary drop-zone instruction. */
-  public readonly label: InputSignal<string> = input<string>('Drop files here');
+  public readonly label: InputSignal<string | undefined> = input<string>();
   /** Supporting drop-zone instruction. */
-  public readonly description: InputSignal<string> = input<string>('or choose them from your device');
+  public readonly description: InputSignal<string | undefined> = input<string>();
   /** Label for the initial file-picker action. */
-  public readonly chooseLabel: InputSignal<string> = input<string>('Choose files');
+  public readonly chooseLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the file-picker action after a selection. */
-  public readonly replaceLabel: InputSignal<string> = input<string>('Choose other files');
+  public readonly replaceLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the action that removes every selected file. */
-  public readonly clearLabel: InputSignal<string> = input<string>('Clear');
+  public readonly clearLabel: InputSignal<string | undefined> = input<string>();
   /** Prefix for rejected file type feedback. */
-  public readonly rejectionLabel: InputSignal<string> = input<string>('File type not accepted');
+  public readonly rejectionLabel: InputSignal<string | undefined> = input<string>();
 
   /** Heading and accessible name of the selected-file list. */
-  public readonly selectedFilesLabel: InputSignal<string> = input<string>('Selected files');
+  public readonly selectedFilesLabel: InputSignal<string | undefined> = input<string>();
   /** Message used when the selection is empty, including live announcements. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No files selected');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Formats the selection count, including singular and plural forms. */
-  public readonly selectionMessage: InputSignal<(count: number) => string> = input<(count: number) => string>(
-    (count: number): string => `${count} ${count === 1 ? 'file selected' : 'files selected'}`,
-  );
+  public readonly selectionMessage: InputSignal<((count: number) => string) | undefined> = input<(count: number) => string>();
   /** Formats the accessible label of an individual file's remove action. */
-  public readonly removeLabel: InputSignal<(file: File) => string> = input<(file: File) => string>(
-    (file: File): string => `Remove ${file.name}`,
-  );
+  public readonly removeLabel: InputSignal<((file: File) => string) | undefined> = input<(file: File) => string>();
 
   /** Emits the accepted files after a drop. */
   public readonly filesDropped: OutputEmitterRef<readonly File[]> = output<readonly File[]>();
@@ -97,6 +95,19 @@ export class FileDrop extends FormControlState implements FormValueControl<reado
   private readonly fileInput: Signal<ElementRef<HTMLInputElement>> = viewChild.required('inputElement');
   private readonly chooseButton: Signal<ElementRef<HTMLButtonElement>> = viewChild.required('chooseButton');
 
+  protected readonly text: Signal<SushiTexts['fileDrop']> = resolveTexts('fileDrop', {
+    label: this.label,
+    description: this.description,
+    chooseLabel: this.chooseLabel,
+    replaceLabel: this.replaceLabel,
+    clearLabel: this.clearLabel,
+    rejectionLabel: this.rejectionLabel,
+    selectedFilesLabel: this.selectedFilesLabel,
+    emptyMessage: this.emptyMessage,
+    selectionMessage: this.selectionMessage,
+    removeLabel: this.removeLabel,
+  });
+
   protected readonly contentContext: Signal<FileDropContentContext> = computed(() => ({
     $implicit: this.value(),
     files: this.value(),
@@ -115,7 +126,7 @@ export class FileDrop extends FormControlState implements FormValueControl<reado
     const names: string = this.rejections()
       .map((rejection: FileDropRejection): string => rejection.file.name)
       .join(', ');
-    return names ? `${this.rejectionLabel()}: ${names}` : null;
+    return names ? `${this.text().rejectionLabel}: ${names}` : null;
   });
   protected readonly labelId: string = `sui-file-drop-label-${nextFileDropId}`;
   protected readonly descriptionId: string = `sui-file-drop-description-${nextFileDropId}`;
@@ -137,7 +148,7 @@ export class FileDrop extends FormControlState implements FormValueControl<reado
     this.fileInput().nativeElement.value = '';
     this.value.set([]);
     this.rejections.set([]);
-    this.announcement.set(this.emptyMessage());
+    this.announcement.set(this.text().emptyMessage);
   }
 
   protected handleDrag(event: DragEvent): void {
@@ -195,7 +206,7 @@ export class FileDrop extends FormControlState implements FormValueControl<reado
 
     const files: readonly File[] = this.value().filter((_file: File, itemIndex: number) => itemIndex !== index);
     this.value.set(files);
-    this.announcement.set(files.length ? files.map((file: File): string => file.name).join(', ') : this.emptyMessage());
+    this.announcement.set(files.length ? files.map((file: File): string => file.name).join(', ') : this.text().emptyMessage);
     this.chooseButton().nativeElement.focus();
     this.touch.emit();
   }
@@ -211,7 +222,9 @@ export class FileDrop extends FormControlState implements FormValueControl<reado
     }
 
     this.rejections.set(rejected);
-    this.announcement.set(accepted.length ? accepted.map((file: File): string => file.name).join(', ') : this.emptyMessage());
+    this.announcement.set(
+      accepted.length ? accepted.map((file: File): string => file.name).join(', ') : this.text().emptyMessage,
+    );
     if (rejected.length) this.filesRejected.emit(rejected);
 
     return accepted;

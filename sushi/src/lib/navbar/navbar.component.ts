@@ -16,6 +16,8 @@ import {
 } from '@angular/core';
 import { LucideMenu } from '@lucide/angular';
 import { Button } from '../button';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { NavbarMenu } from './internal/navbar-menu.component';
 import { NavbarState } from './internal/navbar.state';
 import { NavbarToggle } from './internal/navbar-toggle.directive';
@@ -52,9 +54,9 @@ export class Navbar<I extends NavbarItem = NavbarItem> {
   /** Top-level destinations and one-level disclosures. Omit when projecting custom Navbar content. */
   public readonly items: InputSignal<readonly I[]> = input<readonly I[]>([]);
   /** Accessible label for the navigation landmark. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Primary navigation');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the responsive navigation toggle. */
-  public readonly toggleLabel: InputSignal<string> = input<string>('Toggle navigation');
+  public readonly toggleLabel: InputSignal<string | undefined> = input<string>();
   /** Whether narrow layouts collapse behind a toggle. */
   public readonly collapsible: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Container width at which the expanded layout begins. Use `md` when a compact navigation fits sooner. */
@@ -83,6 +85,11 @@ export class Navbar<I extends NavbarItem = NavbarItem> {
   protected readonly customContent: Signal<NavbarContent | undefined> = contentChild(NavbarContent);
   protected readonly brand: Signal<NavbarBrand | undefined> = contentChild(NavbarBrand);
   protected readonly actions: Signal<readonly NavbarAction[]> = contentChildren(NavbarAction);
+
+  protected readonly text: Signal<SushiTexts['navbar']> = resolveTexts('navbar', {
+    ariaLabel: this.ariaLabel,
+    toggleLabel: this.toggleLabel,
+  });
 
   protected readonly hasContent: Signal<boolean> = computed<boolean>(
     (): boolean => this.items().length > 0 || this.customContent() !== undefined,

@@ -14,6 +14,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { Navbar, type NavbarItem, NavbarItemTemplate } from '../navbar';
 import { Menu, MenuItemTemplate, MenuTrigger } from '../menu';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { SidebarGroupTemplate, SidebarItemTemplate } from './sidebar.templates';
 import { type SidebarGroup, type SidebarGroupContext, type SidebarItemContext, type SidebarSize } from './sidebar.interfaces';
 import { SidebarFooter, SidebarHeader } from './sidebar-slots.directive';
@@ -27,7 +29,7 @@ import { SidebarFooter, SidebarHeader } from './sidebar-slots.directive';
   host: {
     class: 'sui-sidebar',
     role: 'complementary',
-    '[attr.aria-label]': 'ariaLabel()',
+    '[attr.aria-label]': 'text().ariaLabel',
     '[class.sui-sidebar--sm]': 'size() === "sm"',
     '[class.sui-sidebar--md]': 'size() === "md"',
     '[class.sui-sidebar--lg]': 'size() === "lg"',
@@ -40,7 +42,7 @@ export class Sidebar<I extends NavbarItem = NavbarItem> {
   /** Typed navigation groups shown in the scrollable body and reused across persistent and Drawer layouts. */
   public readonly groups: InputSignal<readonly SidebarGroup<I>[]> = input<readonly SidebarGroup<I>[]>([]);
   /** Accessible label for the complementary landmark. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Application sidebar');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** Controls the persistent Sidebar width. */
   public readonly size: InputSignal<SidebarSize> = input<SidebarSize>('md');
   /** Value of the current destination. */
@@ -56,6 +58,8 @@ export class Sidebar<I extends NavbarItem = NavbarItem> {
   protected readonly itemTemplate: Signal<TemplateRef<SidebarItemContext<I>> | undefined> = contentChild(SidebarItemTemplate, {
     read: TemplateRef,
   });
+
+  protected readonly text: Signal<SushiTexts['sidebar']> = resolveTexts('sidebar', { ariaLabel: this.ariaLabel });
   protected readonly renderedGroups: Signal<readonly SidebarGroup<I>[]> = computed(() =>
     this.groups().filter((group: SidebarGroup<I>): boolean => group.items.length > 0),
   );

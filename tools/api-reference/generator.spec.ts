@@ -16,7 +16,8 @@ const FIXTURE_FILES: Readonly<Record<string, string>> = {
   'sushi/src/lib/example/example.component.ts': `
     declare function Component(metadata: unknown): ClassDecorator;
     declare function Directive(metadata: unknown): ClassDecorator;
-    declare function input<T>(value: T, options?: { alias: string }): T;
+    declare function input<T>(value?: T, options?: { alias: string }): T;
+    import { resolveTexts } from '../texts/texts';
 
     /** Nested options resolved through a symbol instead of a text search. */
     export interface DetailOptions { readonly compact?: boolean; }
@@ -35,6 +36,11 @@ const FIXTURE_FILES: Readonly<Record<string, string>> = {
     export class Example<T = string> {
       /** Configures the example. */
       public readonly options = input<ExampleOptions<T>>({}, { alias: 'suiExampleOptions' });
+
+      /** Text shown without items. */
+      public readonly emptyMessage = input<string>();
+
+      protected readonly text = resolveTexts('example', { emptyMessage: this.emptyMessage });
 
       /** Moves focus to the example. */
       public focus(options?: FocusOptions): void { void options; }
@@ -56,6 +62,11 @@ const FIXTURE_FILES: Readonly<Record<string, string>> = {
     /** @internal Not part of generated documentation. */
     @Component({ selector: 'sui-internal' })
     export class InternalComponent {}
+  `,
+  'sushi/src/lib/texts/texts.defaults.ts': "export const SUSHI_DEFAULT_TEXTS = { example: { emptyMessage: 'Nothing here' } };",
+  'sushi/src/lib/texts/texts.ts': `
+    import { SUSHI_DEFAULT_TEXTS } from './texts.defaults';
+    export function resolveTexts(group: string, inputs: object): unknown { return [SUSHI_DEFAULT_TEXTS, group, inputs]; }
   `,
   'sushi/src/lib/example/example.component.css': `
     :host {
@@ -146,6 +157,11 @@ it('documents the public signal alias and its description', (): void => {
     expect.objectContaining({ name: 'suiExampleOptions', description: 'Configures the example.' }),
   );
   expect(example.members.some((member): boolean => member.name === 'options')).toBe(false);
+});
+
+it('documents the default of a text input from the Sushi texts', (): void => {
+  const example: ApiReferenceData = requireReference(generateApiReference(createFixture()).data, 'Example');
+  expect(example.members).toContainEqual(expect.objectContaining({ name: 'emptyMessage', defaultValue: "'Nothing here'" }));
 });
 
 describe('API reference CSS tokens', (): void => {

@@ -89,7 +89,7 @@
             } @else {
               <span class="flex items-center justify-center gap-2 py-8 text-(--sui-color-muted)" role="status" aria-live="polite">
                 <span suiSpinner size="sm"></span>
-                {{ loadingMessage() }}
+                {{ text().loadingMessage }}
               </span>
             }
           </td>
@@ -133,7 +133,7 @@
               @if (emptyTemplate(); as template) {
                 <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="collectionContext()" />
               } @else {
-                <span class="block py-8 text-center text-(--sui-color-muted)">{{ emptyMessage() }}</span>
+                <span class="block py-8 text-center text-(--sui-color-muted)">{{ text().emptyMessage }}</span>
               }
             </td>
           </tr>

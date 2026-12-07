@@ -11,15 +11,16 @@ import {
 import { type GalleryImage } from '../../gallery';
 import { Lightbox } from '../lightbox.component';
 
+/** Texts left `undefined` fall back to the Sushi texts. */
 interface LightboxLaunchOptions {
   readonly zoom: boolean;
   readonly wheelToZoom: boolean;
-  readonly ariaLabel: string;
-  readonly closeLabel: string;
-  readonly zoomLabel: string;
-  readonly previousLabel: string;
-  readonly nextLabel: string;
-  readonly errorMessage: string;
+  readonly ariaLabel: string | undefined;
+  readonly closeLabel: string | undefined;
+  readonly zoomLabel: string | undefined;
+  readonly previousLabel: string | undefined;
+  readonly nextLabel: string | undefined;
+  readonly errorMessage: string | undefined;
   readonly description: string | null;
 }
 

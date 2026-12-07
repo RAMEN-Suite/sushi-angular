@@ -29,6 +29,8 @@ import { FormControlState } from '../form-control';
 import { InputSurface, InputSurfaceControl } from '../input-surface';
 import { compareSelectionValues, filterSelectionOption } from '../selection';
 import { Spinner } from '../spinner';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type ListboxCompareWith,
   type ListboxFilterContext,
@@ -83,15 +85,15 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   implements FormValueControl<ListboxModelValue>
 {
   /** Label for selecting all enabled options. */
-  public readonly selectAllLabel: InputSignal<string> = input<string>('Select all');
+  public readonly selectAllLabel: InputSignal<string | undefined> = input<string>();
   /** Label for clearing all selected options. */
-  public readonly clearAllLabel: InputSignal<string> = input<string>('Clear all');
+  public readonly clearAllLabel: InputSignal<string | undefined> = input<string>();
   /** Message shown while another option page is loading. */
-  public readonly loadingMessage: InputSignal<string> = input<string>('Loading more options');
+  public readonly loadingMessage: InputSignal<string | undefined> = input<string>();
   /** Message shown when no options are available. */
-  public readonly emptyMessage: InputSignal<string> = input<string>('No options available');
+  public readonly emptyMessage: InputSignal<string | undefined> = input<string>();
   /** Message shown when filtering produces no matches. */
-  public readonly emptyFilterMessage: InputSignal<string> = input<string>('No matching options');
+  public readonly emptyFilterMessage: InputSignal<string | undefined> = input<string>();
 
   /** Selected value in single mode or selected values in multiple mode. */
   public readonly value: ModelSignal<ListboxModelValue> = model<ListboxModelValue>(null);
@@ -107,9 +109,9 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   /** Shows a text filter above the options. */
   public readonly filter: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Placeholder displayed by the text filter. */
-  public readonly filterPlaceholder: InputSignal<string> = input<string>('Filter options');
+  public readonly filterPlaceholder: InputSignal<string | undefined> = input<string>();
   /** Accessible name of the text filter. */
-  public readonly filterLabel: InputSignal<string> = input<string>('Filter options');
+  public readonly filterLabel: InputSignal<string | undefined> = input<string>();
   /** Shows checkbox controls for multiple selection. */
   public readonly checkbox: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Shows a select-all action in multiple mode. */
@@ -163,6 +165,16 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   });
   protected readonly listbox: Signal<AriaListbox<ListboxValue>> = viewChild.required(AriaListbox);
 
+  protected readonly text: Signal<SushiTexts['listbox']> = resolveTexts('listbox', {
+    filterLabel: this.filterLabel,
+    filterPlaceholder: this.filterPlaceholder,
+    selectAllLabel: this.selectAllLabel,
+    clearAllLabel: this.clearAllLabel,
+    emptyMessage: this.emptyMessage,
+    emptyFilterMessage: this.emptyFilterMessage,
+    loadingMessage: this.loadingMessage,
+  });
+
   protected readonly query: WritableSignal<string> = signal('');
   protected readonly updateFilter: (query: string) => void = (query: string): void => {
     if (!this.disabled() && !this.readOnly()) this.query.set(query);
@@ -170,7 +182,7 @@ export class Listbox<O extends ListboxOption = ListboxOption>
   protected readonly filterContext: Signal<ListboxFilterContext> = computed((): ListboxFilterContext => ({
     $implicit: this.query(),
     query: this.query(),
-    placeholder: this.filterPlaceholder(),
+    placeholder: this.text().filterPlaceholder,
     disabled: this.disabled(),
     readOnly: this.readOnly(),
     update: this.updateFilter,

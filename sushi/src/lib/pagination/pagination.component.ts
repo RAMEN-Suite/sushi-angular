@@ -21,6 +21,8 @@ import { Button } from '../button';
 import { Input } from '../input';
 import { integerAtLeast, nonNegativeInteger, positiveInteger } from '../number.transforms';
 import { Select, type SelectModelValue, type SelectOption } from '../select';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import {
   type PaginationNavigation,
   type PaginationNavigationContext,
@@ -55,7 +57,7 @@ import { PaginationNavigationTemplate, PaginationPageTemplate, PaginationReportT
     role: 'navigation',
     '[class.sui-pagination--plain]': 'variant() === "plain"',
     '[class.sui-pagination--joined]': 'variant() === "joined"',
-    '[attr.aria-label]': 'ariaLabel()',
+    '[attr.aria-label]': 'text().ariaLabel',
     '[attr.aria-labelledby]': 'ariaLabelledby()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,29 +84,26 @@ export class Pagination {
   /** Displays separate round actions or one connected button group. */
   public readonly variant: InputSignal<PaginationVariant> = input<PaginationVariant>('plain');
   /** Accessible name used when no visible label names the navigation. */
-  public readonly ariaLabel: InputSignal<string | null> = input<string | null>('Pagination');
+  public readonly ariaLabel: InputSignal<string | null | undefined> = input<string | null>();
   /** ID of an element that names the navigation. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible label for the first-page action. */
-  public readonly firstLabel: InputSignal<string> = input<string>('First page');
+  public readonly firstLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the previous-page action. */
-  public readonly previousLabel: InputSignal<string> = input<string>('Previous page');
+  public readonly previousLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the next-page action. */
-  public readonly nextLabel: InputSignal<string> = input<string>('Next page');
+  public readonly nextLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the last-page action. */
-  public readonly lastLabel: InputSignal<string> = input<string>('Last page');
+  public readonly lastLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the editable current-page field. */
-  public readonly pageInputLabel: InputSignal<string> = input<string>('Edit current page');
+  public readonly pageInputLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the page-size selector. */
-  public readonly pageSizeLabel: InputSignal<string> = input<string>('Items per page');
+  public readonly pageSizeLabel: InputSignal<string | undefined> = input<string>();
   /** Formats the accessible label of a numbered page action. */
-  public readonly pageLabel: InputSignal<(page: number) => string> = input<(page: number) => string>(
-    (page: number): string => `Page ${page}`,
-  );
+  public readonly pageLabel: InputSignal<((page: number) => string) | undefined> = input<(page: number) => string>();
   /** Formats the default item-range report. */
-  public readonly reportMessage: InputSignal<(state: PaginationState) => string> = input<(state: PaginationState) => string>(
-    (state: PaginationState): string => `${state.firstItem}–${state.lastItem} of ${state.totalItems}`,
-  );
+  public readonly reportMessage: InputSignal<((state: PaginationState) => string) | undefined> =
+    input<(state: PaginationState) => string>();
 
   /** Shows direct links to a moving window of pages. */
   public readonly showPageLinks: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
@@ -128,6 +127,18 @@ export class Pagination {
     PaginationReportTemplate,
     { read: TemplateRef },
   );
+
+  protected readonly text: Signal<SushiTexts['pagination']> = resolveTexts('pagination', {
+    ariaLabel: this.ariaLabel,
+    firstLabel: this.firstLabel,
+    previousLabel: this.previousLabel,
+    nextLabel: this.nextLabel,
+    lastLabel: this.lastLabel,
+    pageInputLabel: this.pageInputLabel,
+    pageSizeLabel: this.pageSizeLabel,
+    pageLabel: this.pageLabel,
+    reportMessage: this.reportMessage,
+  });
   protected readonly editingPage: WritableSignal<boolean> = signal<boolean>(false);
 
   protected readonly normalizedPageSize: Signal<number> = computed(() => integerAtLeast(this.pageSize(), 1));
@@ -230,10 +241,10 @@ export class Pagination {
 
   private navigationLabel(navigation: PaginationNavigation): string {
     const labels: Readonly<Record<PaginationNavigation, string>> = {
-      first: this.firstLabel(),
-      previous: this.previousLabel(),
-      next: this.nextLabel(),
-      last: this.lastLabel(),
+      first: this.text().firstLabel,
+      previous: this.text().previousLabel,
+      next: this.text().nextLabel,
+      last: this.text().lastLabel,
     };
     return labels[navigation];
   }

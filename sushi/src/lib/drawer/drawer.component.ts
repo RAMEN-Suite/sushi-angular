@@ -24,6 +24,8 @@ import { CdkTrapFocus, FocusMonitor } from '@angular/cdk/a11y';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import { type DrawerCloseReason, type DrawerPersistentAt, type DrawerPlacement, type DrawerSize } from './drawer.interfaces';
 import { DrawerFooter, DrawerHeader } from './drawer-slots.directive';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 
 let nextDrawerId: number = 0;
 
@@ -61,11 +63,11 @@ export class Drawer {
   public readonly open: ModelSignal<boolean> = model<boolean>(false);
 
   /** Accessible label used when no visible element labels the Drawer. */
-  public readonly ariaLabel: InputSignal<string | null> = input<string | null>('Drawer');
+  public readonly ariaLabel: InputSignal<string | null | undefined> = input<string | null>();
   /** ID of a visible element that labels the Drawer. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible label for the backdrop that closes a dismissible Drawer. */
-  public readonly closeLabel: InputSignal<string> = input<string>('Close drawer');
+  public readonly closeLabel: InputSignal<string | undefined> = input<string>();
   /** IDs of elements that describe the Drawer. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
   /** Allows Escape and backdrop clicks to close the Drawer. */
@@ -83,6 +85,11 @@ export class Drawer {
   protected readonly header: Signal<DrawerHeader | undefined> = contentChild(DrawerHeader);
   protected readonly footer: Signal<DrawerFooter | undefined> = contentChild(DrawerFooter);
   protected readonly panel: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('panel');
+
+  protected readonly text: Signal<SushiTexts['drawer']> = resolveTexts('drawer', {
+    ariaLabel: this.ariaLabel,
+    closeLabel: this.closeLabel,
+  });
 
   /** Stable ID referenced by Drawer triggers. */
   public readonly drawerId: string = `sui-drawer-${++nextDrawerId}`;

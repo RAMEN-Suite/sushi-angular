@@ -17,7 +17,7 @@
     [wrap]="wrap()"
     [softDisabled]="softDisabled()"
     [disabled]="disabled()"
-    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel()"
+    [attr.aria-label]="ariaLabelledby() ? null : text().ariaLabel"
     [attr.aria-labelledby]="ariaLabelledby()"
     [class.tabs-box]="variant() === 'box'"
     [class.tabs-border]="variant() === 'border' && orientation() === 'horizontal'"

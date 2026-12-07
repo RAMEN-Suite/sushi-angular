@@ -25,6 +25,8 @@ import { Button } from '../button';
 import { FormControlState } from '../form-control';
 import { Input } from '../input';
 import { Join, JoinItem } from '../join';
+import { resolveTexts } from '../texts/texts';
+import { type SushiTexts } from '../texts/texts.interfaces';
 import { type ColorPickerPresetContext, type ColorPickerPresetValue } from './color-picker.interfaces';
 import { ColorPickerPresetTemplate } from './color-picker.templates';
 
@@ -64,26 +66,24 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
   /** Six-digit hex color restored by `reset()` when the picker is used outside Signal Forms. */
   public readonly defaultValue: InputSignal<string> = input<string>('#000000');
   /** Validation message shown for an incomplete or invalid hex value. */
-  public readonly invalidMessage: InputSignal<string> = input<string>('Enter a valid six-digit hex color, for example #3b82f6.');
+  public readonly invalidMessage: InputSignal<string | undefined> = input<string>();
 
   /** ID applied to the text input, or to the native color input when `showInput` is false. */
   public readonly id: InputSignal<string | null> = input<string | null>(null);
   /** Accessible name used when no labelled-by reference is supplied. */
-  public readonly ariaLabel: InputSignal<string> = input<string>('Choose color');
+  public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
   /** ID of an element that labels the picker. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** IDs of elements that describe the picker. */
   public readonly ariaDescribedby: InputSignal<string | null> = input<string | null>(null);
   /** Accessible label for the hex text input when no ID or labelled-by reference is supplied. */
-  public readonly hexLabel: InputSignal<string> = input<string>('Hex color value');
+  public readonly hexLabel: InputSignal<string | undefined> = input<string>();
   /** Accessible label for the preset radiogroup when no labelled-by reference is supplied. */
-  public readonly presetsLabel: InputSignal<string> = input<string>('Preset colors');
+  public readonly presetsLabel: InputSignal<string | undefined> = input<string>();
   /** Label for the custom-color option that follows the presets. */
-  public readonly customLabel: InputSignal<string> = input<string>('Custom');
+  public readonly customLabel: InputSignal<string | undefined> = input<string>();
   /** Formats the current color for the native picker's accessible name and live announcements. */
-  public readonly currentColorMessage: InputSignal<(color: string) => string> = input<(color: string) => string>(
-    (color: string): string => `Current color ${color}`,
-  );
+  public readonly currentColorMessage: InputSignal<((color: string) => string) | undefined> = input<(color: string) => string>();
 
   /** Disables color entry, focus, and preset selection. */
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
@@ -103,11 +103,20 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
   );
   private readonly picker: Signal<ElementRef<HTMLInputElement>> = viewChild.required('pickerElement');
 
+  protected readonly text: Signal<SushiTexts['colorPicker']> = resolveTexts('colorPicker', {
+    ariaLabel: this.ariaLabel,
+    hexLabel: this.hexLabel,
+    presetsLabel: this.presetsLabel,
+    customLabel: this.customLabel,
+    invalidMessage: this.invalidMessage,
+    currentColorMessage: this.currentColorMessage,
+  });
+
   protected readonly localInvalid: WritableSignal<boolean> = signal(false);
   protected readonly showInvalid: Signal<boolean> = computed((): boolean => this.isInvalid() || this.localInvalid());
 
   protected readonly announcement: Signal<string> = computed(() =>
-    this.changed() ? this.currentColorMessage()(this.value()) : '',
+    this.changed() ? this.text().currentColorMessage(this.value()) : '',
   );
   protected readonly inputValue: Signal<string> = computed(() => this.draft() ?? this.value().toUpperCase());
   protected readonly controlId: Signal<string> = computed(() => this.id() ?? this.generatedId);
@@ -132,7 +141,10 @@ export class ColorPicker extends FormControlState implements FormValueControl<st
       };
     });
     const customColor: string = isPreset ? this.customColor() : current;
-    return [...options, { color: customColor, label: this.customLabel(), custom: true, selected: !isPreset, disabled: false }];
+    return [
+      ...options,
+      { color: customColor, label: this.text().customLabel, custom: true, selected: !isPreset, disabled: false },
+    ];
   });
 
   private readonly generatedId: string = `sui-color-picker-${nextColorPickerId++}`;
