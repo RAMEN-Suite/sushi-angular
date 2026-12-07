@@ -60,7 +60,15 @@ const loadViewer: LightboxLoader = (): Promise<typeof PhotoSwipe> =>
   providers: [{ provide: LIGHTBOX_LOADER, useValue: loadViewer }],
   template: `
     <button type="button">Open viewer</button>
-    <sui-lightbox [image]="images[0]" [images]="images" [(activeIndex)]="activeIndex" [(open)]="open" />
+    <sui-lightbox
+      closeLabel="Schließen"
+      nextLabel="Nächstes Bild"
+      errorMessage="Bild nicht verfügbar"
+      [image]="images[0]"
+      [images]="images"
+      [(activeIndex)]="activeIndex"
+      [(open)]="open"
+    />
   `,
 })
 class Host {
@@ -78,7 +86,7 @@ class LauncherStub {
 
 @Component({
   imports: [LightboxTrigger],
-  providers: [{ provide: LightboxLauncher, useClass: LauncherStub }],
+  providers: [LauncherStub, { provide: LightboxLauncher, useExisting: LauncherStub }],
   template: `<img suiLightbox src="menu.jpg" width="640" height="480" alt="Seasonal menu" />`,
 })
 class TriggerHost {}
@@ -88,7 +96,7 @@ beforeEach((): void => {
 });
 
 describe('Lightbox', (): void => {
-  it('opens a collection at its active image with navigation controls', async (): Promise<void> => {
+  it('opens a collection at its active image with translated navigation controls', async (): Promise<void> => {
     const fixture: ComponentFixture<Host> = render(Host);
     const instance: Lightbox = fixture.debugElement.query(By.directive(Lightbox)).componentInstance as Lightbox;
     instance.show();
@@ -104,6 +112,11 @@ describe('Lightbox', (): void => {
     expect(viewer.options.arrowNext).toBe(true);
     expect(viewer.options.counter).toBe(true);
     expect(viewer.options.dataSource).toHaveLength(2);
+    expect(viewer.options).toMatchObject({
+      closeTitle: 'Schließen',
+      arrowNextTitle: 'Nächstes Bild',
+      errorMsg: 'Bild nicht verfügbar',
+    });
     expect(viewer.element.getAttribute('aria-label')).toBe('Image viewer');
 
     viewer.goTo(0);
@@ -188,7 +201,7 @@ describe('Lightbox trigger', (): void => {
   it('opens its native image with stable dimensions and accessible metadata', (): void => {
     const fixture: ComponentFixture<TriggerHost> = render(TriggerHost);
     const trigger: DebugElement = fixture.debugElement.query(By.directive(LightboxTrigger));
-    const launcher: LauncherStub = trigger.injector.get(LightboxLauncher) as unknown as LauncherStub;
+    const launcher: LauncherStub = trigger.injector.get(LauncherStub);
 
     trigger.injector.get(LightboxTrigger).show();
 
@@ -206,7 +219,7 @@ describe('Lightbox trigger', (): void => {
     const fixture: ComponentFixture<TriggerHost> = render(TriggerHost);
     const trigger: DebugElement = fixture.debugElement.query(By.directive(LightboxTrigger));
     const image: HTMLImageElement = trigger.nativeElement as HTMLImageElement;
-    const launcher: LauncherStub = trigger.injector.get(LightboxLauncher) as unknown as LauncherStub;
+    const launcher: LauncherStub = trigger.injector.get(LauncherStub);
 
     const event: KeyboardEvent = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
     image.dispatchEvent(event);

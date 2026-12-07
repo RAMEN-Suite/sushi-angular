@@ -15,8 +15,23 @@ interface LightboxLaunchOptions {
   readonly zoom: boolean;
   readonly wheelToZoom: boolean;
   readonly ariaLabel: string;
+  readonly closeLabel: string;
+  readonly zoomLabel: string;
+  readonly previousLabel: string;
+  readonly nextLabel: string;
+  readonly errorMessage: string;
   readonly description: string | null;
 }
+
+const TEXT_INPUTS: readonly (keyof LightboxLaunchOptions)[] = [
+  'ariaLabel',
+  'closeLabel',
+  'zoomLabel',
+  'previousLabel',
+  'nextLabel',
+  'errorMessage',
+  'description',
+];
 
 /** @internal */
 @Injectable({ providedIn: 'root' })
@@ -40,8 +55,7 @@ export class LightboxLauncher {
     componentRef.setInput('image', image);
     componentRef.setInput('zoom', options.zoom);
     componentRef.setInput('wheelToZoom', options.wheelToZoom);
-    componentRef.setInput('ariaLabel', options.ariaLabel);
-    componentRef.setInput('description', options.description);
+    for (const name of TEXT_INPUTS) componentRef.setInput(name, options[name]);
     this.applicationRef.attachView(componentRef.hostView);
     this.document.body.append(componentRef.location.nativeElement as HTMLElement);
     componentRef.changeDetectorRef.detectChanges();

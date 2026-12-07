@@ -97,3 +97,17 @@ describe('Chip removal', (): void => {
     expect(event.defaultPrevented).toBe(false);
   });
 });
+
+@Component({
+  imports: [Chip],
+  template: `<sui-chip label="Entwurf" removable [removeLabel]="removeLabel" />`,
+})
+class LocalizedChipHost {
+  public readonly removeLabel: (label: string | null) => string = (label: string | null): string => `${label} entfernen`;
+}
+
+it('translates the accessible name of a removable chip', (): void => {
+  const fixture: ComponentFixture<LocalizedChipHost> = render(LocalizedChipHost);
+
+  expect(query(fixture, 'sui-chip').getAttribute('aria-label')).toBe('Entwurf entfernen');
+});

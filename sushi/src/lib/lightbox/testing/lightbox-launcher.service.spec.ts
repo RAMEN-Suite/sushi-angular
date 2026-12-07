@@ -20,6 +20,13 @@ class PhotoSwipeStub {
 
 const loadViewer: LightboxLoader = (): Promise<typeof PhotoSwipe> =>
   Promise.resolve(PhotoSwipeStub as unknown as typeof PhotoSwipe);
+const texts: Readonly<Record<'closeLabel' | 'zoomLabel' | 'previousLabel' | 'nextLabel' | 'errorMessage', string>> = {
+  closeLabel: 'Close',
+  zoomLabel: 'Zoom',
+  previousLabel: 'Previous image',
+  nextLabel: 'Next image',
+  errorMessage: 'The image cannot be loaded',
+};
 const image: GalleryImage = { value: 'menu', src: 'menu.jpg', width: 800, height: 600, alt: 'Seasonal menu' };
 
 afterEach((): void => document.querySelectorAll('sui-lightbox').forEach((element: Element): void => element.remove()));
@@ -34,6 +41,7 @@ describe('Lightbox launcher', (): void => {
       zoom: true,
       wheelToZoom: false,
       ariaLabel: 'Menu image',
+      ...texts,
       description: 'Today’s selection',
     });
     applicationRef.tick();
@@ -46,6 +54,7 @@ describe('Lightbox launcher', (): void => {
         zoom: false,
         wheelToZoom: false,
         ariaLabel: 'Next image',
+        ...texts,
         description: null,
       },
     );
@@ -60,7 +69,7 @@ describe('Lightbox launcher lifecycle', (): void => {
     TestBed.configureTestingModule({ providers: [{ provide: LIGHTBOX_LOADER, useValue: loadViewer }] });
     const injector: EnvironmentInjector = createEnvironmentInjector([LightboxLauncher], TestBed.inject(EnvironmentInjector));
     const launcher: LightboxLauncher = injector.get(LightboxLauncher);
-    launcher.show(image, { zoom: true, wheelToZoom: false, ariaLabel: 'Menu image', description: null });
+    launcher.show(image, { zoom: true, wheelToZoom: false, ariaLabel: 'Menu image', ...texts, description: null });
 
     expect(document.querySelectorAll('sui-lightbox')).toHaveLength(1);
 

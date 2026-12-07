@@ -31,6 +31,16 @@ export class LightboxTrigger<I extends GalleryImage = GalleryImage> {
   public readonly wheelToZoom: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Accessible name for the modal viewer. */
   public readonly ariaLabel: InputSignal<string> = input<string>('Image viewer');
+  /** Accessible label for the close action. */
+  public readonly closeLabel: InputSignal<string> = input<string>('Close');
+  /** Accessible label for the zoom action. */
+  public readonly zoomLabel: InputSignal<string> = input<string>('Zoom');
+  /** Accessible label for the previous-image action. */
+  public readonly previousLabel: InputSignal<string> = input<string>('Previous image');
+  /** Accessible label for the next-image action. */
+  public readonly nextLabel: InputSignal<string> = input<string>('Next image');
+  /** Message shown when an image cannot be loaded. */
+  public readonly errorMessage: InputSignal<string> = input<string>('The image cannot be loaded');
   /** Optional visible description. Defaults to the metadata caption. */
   public readonly description: InputSignal<string | null> = input<string | null>(null);
 
@@ -44,6 +54,11 @@ export class LightboxTrigger<I extends GalleryImage = GalleryImage> {
       zoom: this.zoom(),
       wheelToZoom: this.wheelToZoom(),
       ariaLabel: this.ariaLabel(),
+      closeLabel: this.closeLabel(),
+      zoomLabel: this.zoomLabel(),
+      previousLabel: this.previousLabel(),
+      nextLabel: this.nextLabel(),
+      errorMessage: this.errorMessage(),
       description: this.description(),
     });
   }

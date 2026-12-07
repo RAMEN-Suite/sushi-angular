@@ -33,6 +33,16 @@ export class Lightbox<I extends GalleryImage = GalleryImage> {
   public readonly activeIndex: ModelSignal<number> = model<number>(0);
   /** Accessible name for the modal viewer. */
   public readonly ariaLabel: InputSignal<string> = input<string>('Image viewer');
+  /** Accessible label for the close action. */
+  public readonly closeLabel: InputSignal<string> = input<string>('Close');
+  /** Accessible label for the zoom action. */
+  public readonly zoomLabel: InputSignal<string> = input<string>('Zoom');
+  /** Accessible label for the previous-image action. */
+  public readonly previousLabel: InputSignal<string> = input<string>('Previous image');
+  /** Accessible label for the next-image action. */
+  public readonly nextLabel: InputSignal<string> = input<string>('Next image');
+  /** Message shown when an image cannot be loaded. */
+  public readonly errorMessage: InputSignal<string> = input<string>('The image cannot be loaded');
   /** Optional visible description. Defaults to the image caption. */
   public readonly description: InputSignal<string | null> = input<string | null>(null);
   /** Shows the zoom control and allows zoom interactions. */
@@ -128,6 +138,11 @@ export class Lightbox<I extends GalleryImage = GalleryImage> {
       ...(this.zoom()
         ? {}
         : { secondaryZoomLevel: 'fit' as const, maxZoomLevel: 'fit' as const, doubleTapAction: false, imageClickAction: false }),
+      closeTitle: this.closeLabel(),
+      zoomTitle: this.zoomLabel(),
+      arrowPrevTitle: this.previousLabel(),
+      arrowNextTitle: this.nextLabel(),
+      errorMsg: this.errorMessage(),
       mainClass: 'sui-lightbox',
       bgOpacity: 1,
       returnFocus: true,

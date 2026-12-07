@@ -59,6 +59,10 @@ export class Chip {
   public readonly label: InputSignal<string | null> = input<string | null>(null);
   /** Accessible name overriding the label-derived default. */
   public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
+  /** Formats the accessible name of a removable chip from its label. */
+  public readonly removeLabel: InputSignal<(label: string | null) => string> = input<(label: string | null) => string>(
+    (label: string | null): string => (label ? `Remove ${label}` : 'Remove chip'),
+  );
   /** IDs of elements that label the chip. */
   public readonly ariaLabelledby: InputSignal<string | null> = input<string | null>(null);
   /** Allows pointer and keyboard removal. */
@@ -74,6 +78,7 @@ export class Chip {
 
   /** Emits when the chip is removed by pointer or keyboard. */
   public readonly remove: OutputEmitterRef<Event> = output<Event>();
+
   protected readonly contentTemplate: Signal<TemplateRef<ChipContentContext> | undefined> = contentChild(ChipContentTemplate, {
     read: TemplateRef,
   });
@@ -89,7 +94,7 @@ export class Chip {
   protected readonly computedAriaLabel: Signal<string | null> = computed(() => {
     if (this.ariaLabelledby()) return null;
     if (this.ariaLabel()) return this.ariaLabel();
-    return this.removable() ? `Remove ${this.label() ?? 'chip'}` : this.label();
+    return this.removable() ? this.removeLabel()(this.label()) : this.label();
   });
   protected readonly removed: WritableSignal<boolean> = signal(false);
 
