@@ -42,7 +42,7 @@ jobs:
   release:
     name: Release
     needs: [ci]
-    uses: RAMEN-Suite/ramen-workflows/.github/workflows/npm-release.yml@56f797e2603ea7bd33bf5c6be708fd57a5092e2b # v0.2.14
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/npm-release.yml@1b2987df41ccb9abeaf4a2750c890077e123fd86 # v0.2.15
     with:
       build-script: package:check
       package-dir: ./dist/sushi
@@ -59,7 +59,7 @@ jobs:
   npm:
     name: npm
     needs: [release]
-    uses: RAMEN-Suite/ramen-workflows/.github/workflows/npm-publish.yml@56f797e2603ea7bd33bf5c6be708fd57a5092e2b # v0.2.14
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/npm-publish.yml@1b2987df41ccb9abeaf4a2750c890077e123fd86 # v0.2.15
     with:
       install-check-script: package:install
       dry-run: ${{ inputs.dry_run }}
@@ -70,7 +70,7 @@ jobs:
   pages:
     name: Playground
     needs: [release]
-    uses: RAMEN-Suite/ramen-workflows/.github/workflows/pages.yml@56f797e2603ea7bd33bf5c6be708fd57a5092e2b # v0.2.14
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/pages.yml@1b2987df41ccb9abeaf4a2750c890077e123fd86 # v0.2.15
     with:
       build-script: build:pages
       path: dist/playground/browser
